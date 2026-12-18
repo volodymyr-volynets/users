@@ -80,7 +80,7 @@ class Realms extends List2
         'pagination_bottom' => '\Numbers\Frontend\HTML\Form\Renderers\HTML\Pagination\Base',
         'default_limit' => 30,
         'default_sort' => [
-            'um_realm_id' => SORT_DESC
+            'um_realm_id' => SORT_ASC
         ]
     ];
     public const LIST_SORT_OPTIONS = [

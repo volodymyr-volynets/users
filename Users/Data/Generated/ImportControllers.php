@@ -51,7 +51,6 @@ class ImportControllers extends Import
     'sm_resource_menu_url' => null,
     'sm_resource_menu_options_generator' => null,
     'sm_resource_route_alias' => 'um.users.register.advanced',
-    'sm_resource_inactive' => 0,
   ),
   1 =>
   array(
@@ -81,7 +80,6 @@ class ImportControllers extends Import
     'sm_resource_menu_url' => null,
     'sm_resource_menu_options_generator' => null,
     'sm_resource_route_alias' => 'um.users.register.simple',
-    'sm_resource_inactive' => 0,
   ),
 )
         ],

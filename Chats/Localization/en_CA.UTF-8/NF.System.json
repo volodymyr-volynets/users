@@ -6,6 +6,8 @@
     "C5ChatStandalone": "C/5 Chat (Standalone)",
     "C5ChatThread": "C/5 Chat Thread",
     "C5Chats": "C/5 Chats",
+    "C5PostponedChatReplies": "C/5 Postponed Chat Replies",
+    "C5PostponedChatRepliesTask": "C/5 Postponed Chat Replies (Task)",
     "Chat": "Chat",
     "ChatStandalone": "Chat (Standalone)",
     "Chats": "Chats",
@@ -17,7 +19,9 @@
     "ONLocations": "O/N Locations",
     "ONOrganizations": "O/N Organizations",
     "Personalization": "Personalization",
+    "PostponedChatReplies": "Postponed Chat Replies",
     "Settings": "Settings",
+    "Tasks": "Tasks",
     "TechnicalSupport": "Technical Support",
     "UMUsers": "U/M Users"
 }

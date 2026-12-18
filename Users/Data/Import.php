@@ -18,7 +18,8 @@ class Import extends \Object\Import
             'options' => [
                 'pk' => ['sm_module_code'],
                 'model' => '\Numbers\Backend\System\Modules\Model\Collection\Modules',
-                'method' => 'save'
+                'method' => 'save',
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
@@ -40,7 +41,8 @@ class Import extends \Object\Import
             'options' => [
                 'pk' => ['um_usrtype_id'],
                 'model' => '\Numbers\Users\Users\Model\User\Types',
-                'method' => 'save_insert_new'
+                'method' => 'save_insert_new',
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
@@ -75,6 +77,29 @@ class Import extends \Object\Import
                     'um_usrtype_id' => 200,
                     'um_usrtype_name' => 'Audiences / Contacts',
                     'um_usrtype_inactive' => 0,
+                ],
+            ]
+        ],
+        'ai_assistant_user' => [
+            'options' => [
+                'pk' => ['um_user_tenant_id', 'um_user_id'],
+                'model' => '\Numbers\Users\Users\Model\Users',
+                'method' => 'save_insert_new',
+                'tenants_mode' => 'everyone',
+            ],
+            'data' => [
+                [
+                    'um_user_tenant_id' => null,
+                    'um_user_id' => '::id::AI_ASSISTANT',
+                    'um_user_code' => 'AI_ASSISTANT',
+                    'um_user_type_id' => 50,
+                    'um_user_name' => 'A/I Assistant',
+                    'um_user_company' => null,
+                    'um_user_title' => null,
+                    'um_user_first_name' => null,
+                    'um_user_last_name' => null,
+                    'um_user_hold' => 0,
+                    'um_user_inactive' => 0
                 ],
             ]
         ],
@@ -254,6 +279,22 @@ class Import extends \Object\Import
                 ],
                 [
                     'sm_feature_module_code' => 'UM',
+                    'sm_feature_code' => 'UM::CLASSIFICATIONS',
+                    'sm_feature_type' => 10,
+                    'sm_feature_name' => 'U/M Classifications',
+                    'sm_feature_icon' => 'fa-brands fa-diaspora',
+                    'sm_feature_activation_model' => null,
+                    'sm_feature_activated_by_default' => 1,
+                    'sm_feature_inactive' => 0,
+                    '\Numbers\Backend\System\Modules\Model\Module\Dependencies' => [
+                        [
+                            'sm_mdldep_child_module_code' => 'UM',
+                            'sm_mdldep_child_feature_code' => 'UM::USERS'
+                        ]
+                    ]
+                ],
+                [
+                    'sm_feature_module_code' => 'UM',
                     'sm_feature_code' => 'UM::RESOURCES',
                     'sm_feature_type' => 10,
                     'sm_feature_name' => 'U/M Resources',
@@ -318,11 +359,12 @@ class Import extends \Object\Import
                 ],
             ]
         ],
+        /*
         'roles' => [
             'options' => [
                 'pk' => ['um_role_tenant_id', 'um_role_id'],
                 'model' => '\Numbers\Users\Users\Model\Roles',
-                'method' => 'save'
+                'method' => 'save_insert_new'
             ],
             'data' => [
                 [
@@ -339,5 +381,6 @@ class Import extends \Object\Import
                 ],
             ]
         ]
+        */
     ];
 }

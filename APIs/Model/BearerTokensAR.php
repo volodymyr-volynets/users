@@ -60,6 +60,23 @@ class BearerTokensAR extends ActiveRecord
     }
 
     /**
+     * Type Code
+     *
+     *
+     * {options_model{\Numbers\Users\APIs\Model\BearerToken\BearerTokenTypes}}
+     * {domain{group_code}}
+     *
+     * @var string|null Domain: group_code Type: varchar
+     */
+    public string|null $a3_bearertoken_a3_beartoktype_code = 'AUTH' {
+        get => $this->a3_bearertoken_a3_beartoktype_code;
+        set {
+            $this->setFullPkAndFilledColumn('a3_bearertoken_a3_beartoktype_code', $value);
+            $this->a3_bearertoken_a3_beartoktype_code = $value;
+        }
+    }
+
+    /**
      * Datetime Started
      *
      *

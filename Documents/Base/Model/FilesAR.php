@@ -314,7 +314,7 @@ class FilesAR extends ActiveRecord
         }
     }
 
-    /*
+    /**
      * Erased
      *
      *

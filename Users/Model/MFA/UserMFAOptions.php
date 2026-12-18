@@ -38,7 +38,7 @@ class UserMFAOptions extends Users
         $all_options = Types::getStatic();
         foreach ($all_options as $k => $v) {
             $name = $v['um_mfatype_name'];
-            $value = \User::get($v['um_mfatype_column']);
+            $value = $options['user_data'][$v['um_mfatype_column']] ?? \User::get($v['um_mfatype_column']);
             if (!isset($value) && !str_starts_with($k, 'TOTP_')) {
                 continue;
             }

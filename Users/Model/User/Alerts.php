@@ -46,7 +46,10 @@ class Alerts extends Table
             'type' => 'fk',
             'columns' => ['um_usralert_tenant_id', 'um_usralert_um_user_id'],
             'foreign_model' => '\Numbers\Users\Users\Model\Users',
-            'foreign_columns' => ['um_user_tenant_id', 'um_user_id']
+            'foreign_columns' => ['um_user_tenant_id', 'um_user_id'],
+            'options' => [
+                'delete' => 'cascade',
+            ]
         ],
     ];
     public $indexes = [];

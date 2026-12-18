@@ -50,6 +50,7 @@ class Messages extends Table
         'c5_chatmessage_language_code' => ['name' => 'Language Code', 'domain' => 'language_code'],
         'c5_chatmessage_message' => ['name' => 'Message', 'type' => 'text'],
         'c5_chatmessage_is_edited' => ['name' => 'Is Edited', 'type' => 'boolean'],
+        'c5_chatmessage_context_json' => ['name' => 'Context (JSON)', 'type' => 'json', 'null' => true],
         // mention
         'c5_chatmessage_have_mention' => ['name' => 'Have Mention', 'type' => 'boolean'],
         'c5_chatmessage_mention_users_json' => ['name' => 'Mention Users (JSON)', 'type' => 'json', 'null' => true],
@@ -85,6 +86,8 @@ class Messages extends Table
         'c5_chatmessage_form_settings_json' => ['name' => 'Form Settings (JSON)', 'type' => 'json', 'null' => true],
         'c5_chatmessage_form_result_json' => ['name' => 'Form Result (JSON)', 'type' => 'json', 'null' => true],
         'c5_chatmessage_form_status_id' => ['name' => 'Form Status #', 'domain' => 'status_id', 'null' => true, 'options_model' => '\Numbers\Users\Chats\Model\Chat\Message\ChatMessageStatuses'],
+        // token
+        'c5_chatmessage_bearer_token' => ['name' => 'Bearer Token', 'domain' => 'token', 'null' => true],
         // other
         'c5_chatmessage_is_new' => ['name' => 'Is New', 'type' => 'boolean'],
         'c5_chatmessage_is_loading' => ['name' => 'Is Loading', 'type' => 'boolean'],

@@ -156,6 +156,9 @@ class Login extends Base
         $registrations = \Application::get('registration') ?? [];
         foreach ($registrations as $v) {
             foreach ($v as $v2) {
+                if (!empty($v2['inactive'])) {
+                    continue;
+                }
                 $loc_key = \String2::createStatic($v2['name'])->englishOnly(true)->toString();
                 $links[] = \HTML::a(['href' => $v2['link'], 'class' => 'text-primary', 'value' => \HTML::icon(['type' => $v['icon'] ?? 'fa-solid fa-x-ray']) . ' ' . loc('NF.System.' . $loc_key, $v2['name'])]);
             }

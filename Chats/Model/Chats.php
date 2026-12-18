@@ -51,6 +51,7 @@ class Chats extends Table
         'c5_chat_tm_batchentry_code' => ['name' => 'Batch Code', 'domain' => 'batch_code', 'null' => true],
         'c5_chat_batch_context_counter' => ['name' => '# of Batch Context', 'domain' => 'counter', 'default' => 0],
         // other
+        'c5_chat_external_id' => ['name' => 'External #', 'domain' => 'external_id', 'null' => true],
         'c5_chat_inactive' => ['name' => 'Inactive', 'type' => 'boolean'],
     ];
 

@@ -34,6 +34,7 @@ class Types extends Table
         'um_ownertype_multiple' => ['name' => 'Multiple', 'type' => 'boolean'],
         'um_ownertype_readonly' => ['name' => 'Readonly', 'type' => 'boolean'],
         'um_ownertype_weight' => ['name' => 'Weight', 'domain' => 'weight', 'null' => true], // based on this field priorities would be set
+        'um_ownertype_module_code' => ['name' => 'Module Code', 'domain' => 'module_code', 'null' => true],
         'um_ownertype_inactive' => ['name' => 'Inactive', 'type' => 'boolean']
     ];
     public $constraints = [

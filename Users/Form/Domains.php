@@ -194,6 +194,24 @@ class Domains extends Base
             'details_pk' => ['um_domdom_parent_um_domain_id'],
             'order' => 35000
         ],
+        // models
+        'model_prefixes_container' => [
+            'type' => 'details',
+            'details_rendering_type' => 'table',
+            'details_new_rows' => 1,
+            'details_key' => '\Numbers\Users\Users\Model\Domain\Model\Prefixes',
+            'details_pk' => ['um_dommpr_id'],
+            'details_autoincrement' => ['um_dommpr_id'],
+            'order' => 35000,
+        ],
+        'model_module_ids_container' => [
+            'type' => 'details',
+            'details_rendering_type' => 'table',
+            'details_new_rows' => 1,
+            'details_key' => '\Numbers\Users\Users\Model\Domain\Model\ModuleIDs',
+            'details_pk' => ['um_dommdl_module_code', 'um_dommdl_module_id', 'um_dommdl_model_id'],
+            'order' => 35000,
+        ],
     ];
     public $rows = [
         'tabs' => [
@@ -205,7 +223,8 @@ class Domains extends Base
             'notifications' => ['order' => 400, 'label_name' => 'Notifications'],
             'features' => ['order' => 450, 'label_name' => 'Features'],
             'flags' => ['order' => 500, 'label_name' => 'Flags'],
-            'policies' => ['order' => 600, 'label_name' => 'Policies'],
+            'models' => ['order' => 600, 'label_name' => 'Models'],
+            'policies' => ['order' => 700, 'label_name' => 'Policies'],
         ]
     ];
     public $elements = [
@@ -216,13 +235,14 @@ class Domains extends Base
                 'um_domain_inactive' => ['order' => 3, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5],
             ],
             'um_domain_name' => [
-                'um_domain_name' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Name', 'domain' => 'name', 'percent' => 95, 'required' => true],
+                'um_domain_name' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Name', 'domain' => 'name', 'percent' => 90, 'required' => true],
                 '__avatar' => ['order' => 2, 'label_name' => 'Avatar', 'type' => 'text', 'percent' => 5, 'custom_renderer' => 'self::renderAvatar'],
+                'um_domain_global' => ['order' => 3, 'label_name' => 'Global', 'type' => 'boolean', 'percent' => 5],
             ],
             'um_domain_icon' => [
                 'um_domain_icon' => ['order' => 1, 'row_order' => 300, 'label_name' => 'Icon', 'domain' => 'icon', 'null' => true, 'percent' => 50, 'method' => 'select', 'options_model' => '\Numbers\Frontend\HTML\FontAwesome\Model\Icons::options', 'searchable' => true],
-                'um_domain_weight' => ['order' => 2, 'label_name' => 'Weight', 'type' => 'integer', 'null' => true, 'required' => true, 'percent' => 45],
-                'um_domain_global' => ['order' => 3, 'label_name' => 'Global', 'type' => 'boolean', 'percent' => 5],
+                'um_domain_weight' => ['order' => 2, 'label_name' => 'Weight', 'type' => 'integer', 'null' => true, 'required' => true, 'percent' => 25],
+                'um_domain_sm_secclearlevel_id' => ['order' => 3, 'label_name' => 'Clearance Level', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Backend\System\Modules\Model\Security\ClearanceLevels', 'options_options' => ['i18n' => 'skip_sorting']],
             ]
         ],
         'tabs' => [
@@ -253,6 +273,11 @@ class Domains extends Base
             ],
             'flags' => [
                 'flags' => ['container' => 'flags_container', 'order' => 100],
+            ],
+            'models' => [
+                'models' => ['container' => 'model_prefixes_container', 'order' => 100],
+                '__model_separator' => ['container' => 'model_separator', 'order' => 200],
+                'module_ids' => ['container' => 'model_module_ids_container', 'order' => 300],
             ],
             'policies' => [
                 'policies' => ['container' => 'policy_container', 'order' => 100],
@@ -425,6 +450,28 @@ class Domains extends Base
                 'um_dompolgrp_sm_polgroup_tenant_id' => ['label_name' => 'Policy Group Tenant #', 'domain' => 'tenant_id', 'null' => true, 'method' => 'hidden'],
             ]
         ],
+        'model_prefixes_container' => [
+            'row1' => [
+                'um_dommpr_prefixes' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Prefixes', 'domain' => 'prefixes', 'null' => true, 'required' => true, 'percent' => 95, 'method' => 'textarea', 'rows' => 5],
+                'um_dommpr_inactive' => ['order' => 2, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
+            ],
+            self::HIDDEN => [
+                'um_dommpr_id' => ['label_name' => 'Detail #', 'domain' => 'detail_id', 'null' => true, 'method' => 'hidden'],
+            ]
+        ],
+        'model_separator' => [
+            'model_separator' => [
+                self::SEPARATOR_HORIZONTAL => ['order' => 100, 'row_order' => 100, 'label_name' => 'Module IDs', 'icon' => 'fa-solid fa-dice-d6', 'percent' => 100],
+            ]
+        ],
+        'model_module_ids_container' => [
+            'row1' => [
+                'um_dommdl_module_code' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Module Code', 'domain' => 'module_code', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Backend\System\Modules\Model\Modules', 'onchange' => 'this.form.submit();'],
+                'um_dommdl_module_id' => ['order' => 2, 'label_name' => 'Module #', 'domain' => 'module_id', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Tenants\Tenants\Model\Modules', 'options_depends' => ['tm_module_module_code' => 'um_dommdl_module_code'], 'onchange' => 'this.form.submit();'],
+                'um_dommdl_model_id' => ['order' => 3, 'label_name' => 'Model #', 'domain' => 'model_id', 'null' => true, 'required' => true, 'percent' => 45, 'method' => 'select', 'options_model' => '\Numbers\Backend\Db\Common\Model\Models', 'options_depends' => ['sm_model_module_code' => 'um_dommdl_module_code'], 'onchange' => 'this.form.submit();'],
+                'um_dommdl_inactive' => ['order' => 4, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
+            ]
+        ],
         'buttons' => [
             self::BUTTONS => self::BUTTONS_DATA_GROUP
         ]
@@ -546,6 +593,18 @@ class Domains extends Base
                 'pk' => ['um_domextprmmod_tenant_id', 'um_domextprmmod_um_domain_id', 'um_domextprmmod_um_extmdids_id', 'um_domextprmmod_um_extactn_id'],
                 'type' => '1M',
                 'map' => ['um_domain_tenant_id' => 'um_domextprmmod_tenant_id', 'um_domain_id' => 'um_domextprmmod_um_domain_id'],
+            ],
+            '\Numbers\Users\Users\Model\Domain\Model\Prefixes' => [
+                'name' => 'UM Domain Model Prefixes',
+                'pk' => ['um_dommpr_tenant_id', 'um_dommpr_um_domain_id', 'um_dommpr_id'],
+                'type' => '1M',
+                'map' => ['um_domain_tenant_id' => 'um_dommpr_tenant_id', 'um_domain_id' => 'um_dommpr_um_domain_id'],
+            ],
+            '\Numbers\Users\Users\Model\Domain\Model\ModuleIDs' => [
+                'name' => 'UM Domain Model Module IDs',
+                'pk' => ['um_dommdl_tenant_id', 'um_dommdl_um_domain_id', 'um_dommdl_module_code', 'um_dommdl_module_id', 'um_dommdl_model_id'],
+                'type' => '1M',
+                'map' => ['um_domain_tenant_id' => 'um_dommdl_tenant_id', 'um_domain_id' => 'um_dommdl_um_domain_id'],
             ],
         ]
     ];

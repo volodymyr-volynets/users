@@ -298,6 +298,23 @@ class ExternalResourcesAR extends ActiveRecord
     }
 
     /**
+     * Clearance Level #
+     *
+     *
+     *
+     * {domain{clearance_level_id}}
+     *
+     * @var int|null Domain: clearance_level_id Type: smallint
+     */
+    public int|null $um_extresrc_sm_secclearlevel_id = null {
+        get => $this->um_extresrc_sm_secclearlevel_id;
+        set {
+            $this->setFullPkAndFilledColumn('um_extresrc_sm_secclearlevel_id', $value);
+            $this->um_extresrc_sm_secclearlevel_id = $value;
+        }
+    }
+
+    /**
      * Menu URL
      *
      *

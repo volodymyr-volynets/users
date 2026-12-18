@@ -59,7 +59,9 @@ class Users extends Table
         'um_user_login_username' => ['name' => 'Username', 'domain' => 'login', 'null' => true],
         'um_user_login_password' => ['name' => 'Password', 'domain' => 'password', 'null' => true],
         'um_user_login_last_set' => ['name' => 'Last Set', 'type' => 'date', 'null' => true],
+        // security
         'um_user_weight' => ['name' => 'Weight', 'domain' => 'weight', 'null' => true],
+        'um_user_sm_secclearlevel_id' => ['name' => 'Clearance Level #', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null],
         // photo
         'um_user_photo_file_id' => ['name' => 'Photo File #', 'domain' => 'file_id', 'null' => true],
         'um_user_about_nickname' => ['name' => 'About Nickname', 'domain' => 'name', 'null' => true],

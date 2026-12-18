@@ -28,7 +28,7 @@ class Departments extends Table
     public $column_prefix = 'on_department_';
     public $columns = [
         'on_department_tenant_id' => ['name' => 'Tenant #', 'domain' => 'tenant_id'],
-        'on_department_id' => ['name' => 'SBU #', 'domain' => 'department_id_sequence'],
+        'on_department_id' => ['name' => 'Department #', 'domain' => 'department_id_sequence'],
         'on_department_code' => ['name' => 'Code', 'domain' => 'group_code'],
         'on_department_sbu_id' => ['name' => 'SBU #', 'domain' => 'sbu_id'],
         'on_department_name' => ['name' => 'Name', 'domain' => 'name'],

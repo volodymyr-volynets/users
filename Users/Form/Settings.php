@@ -83,7 +83,7 @@ class Settings extends Base
         ],
         'general_container' => [
             'um_setting_default_dt_catalog_code' => [
-                'um_setting_default_dt_catalog_code' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Default File Catalog', 'domain' => 'group_code', 'null' => true, 'required' => true, 'method' => 'select', 'options_model' => '\Numbers\Users\Documents\Base\Model\Catalogs::optionsActive'],
+                'um_setting_default_dt_catalog_code' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Default File Catalog', 'domain' => 'group_code', 'null' => true, 'required' => false, 'method' => 'select', 'options_model' => '\Numbers\Users\Documents\Base\Model\Catalogs::optionsActive'],
             ]
         ],
         'sequences_container' => [

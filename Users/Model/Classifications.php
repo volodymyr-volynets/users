@@ -34,6 +34,7 @@ class Classifications extends Table
         'um_classification_icon' => ['name' => 'Icon', 'domain' => 'icon', 'null' => true],
         'um_classification_weight' => ['name' => 'Weight', 'domain' => 'weight', 'null' => true], // based on this field priorities would be set
         'um_classification_global' => ['name' => 'Global', 'type' => 'boolean'],
+        'um_classification_sm_secclearlevel_id' => ['name' => 'Clearance Level #', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null],
         'um_classification_inactive' => ['name' => 'Inactive', 'type' => 'boolean']
     ];
     public $constraints = [

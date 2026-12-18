@@ -10,6 +10,7 @@
     "SessionID": "Session #",
     "TenantID": "Tenant #",
     "TokenID": "Token #",
+    "TypeCode": "Type Code",
     "User": "User",
     "UserID": "User #",
     "UserIP": "User IP",

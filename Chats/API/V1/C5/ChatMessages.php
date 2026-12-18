@@ -50,6 +50,9 @@ use Numbers\Users\Chats\Model\Chat\Messages;
 use Numbers\Users\Documents\Base\Base as DocumentBase;
 use Numbers\Users\Users\Model\User\Terms;
 use Numbers\Tenants\Widgets\Batches\Model\Records;
+use Numbers\Tenants\Tenants\Helper\Db;
+use Numbers\Tenants\Tenants\Model\GlobalModel\TenantChanges;
+use Numbers\Users\Chats\Helper\Chats as ChatsHelper;
 
 class ChatMessages extends API
 {
@@ -91,6 +94,7 @@ class ChatMessages extends API
         'c5_chatmessage_is_ai_assistant' => ['name' => 'Is A/I Assistant', 'type' => 'boolean'],
         'c5_chatmessage_language_code' => ['required' => true, 'name' => 'Language Code', 'domain' => 'language_code'],
         'c5_chatmessage_message' => ['required' => true, 'name' => 'Message', 'type' => 'text'],
+        'c5_chatmessage_context_json' => ['name' => 'Context (JSON)', 'type' => 'json', 'null' => true],
         'c5_chatmessage_is_new' => ['name' => 'Is New', 'type' => 'boolean'],
         'c5_chatmessage_is_loading' => ['name' => 'Is Loading', 'type' => 'boolean'],
         'c5_chatmessage_mention_c5_chatmessage_id' => ['name' => 'Mention Message #', 'domain' => 'message_id', 'null' => true],
@@ -115,6 +119,8 @@ class ChatMessages extends API
         'c5_chatmessage_form_status_id' => ['name' => 'Form Status #', 'domain' => 'status_id', 'null' => true],
         // other
         'c5_chatmessage_parent_c5_chatmessage_id' => ['name' => 'Parent Message #', 'domain' => 'message_id', 'null' => true],
+        // other
+        'bearer_token' => ['required' => true, 'domain' => 'token', 'name' => 'Bearer Token', 'loc' => 'NF.Form.BearerToken', 'from_application' => 'flag.global.__bearer_token'],
     ];
     public $postPostMessage_result_danger = \Validator::RESULT_DANGER;
     public $postPostMessage_result_success = RESULT_SUCCESS;
@@ -125,7 +131,7 @@ class ChatMessages extends API
         // load chat data
         $chat_data = Chats::getStatic([
             'where' => [
-                'c5_chat_tenant_id' => \Tenant::id(),
+                'c5_chat_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                 'c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
             ],
             'pk' => null,
@@ -160,7 +166,7 @@ class ChatMessages extends API
                 $all_user_ids = array_unique(array_values($c5_chatmessage_mention_users_json));
                 $all_invited_users = Invites::getStatic([
                     'where' => [
-                        'c5_chatinvite_tenant_id' => \Tenant::id(),
+                        'c5_chatinvite_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'c5_chatinvite_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
                         'c5_chatinvite_um_user_id;IN' => $all_user_ids,
                     ],
@@ -168,7 +174,7 @@ class ChatMessages extends API
                 ]);
                 $all_chat_users = ChatUsers::getStatic([
                     'where' => [
-                        'c5_chatuser_tenant_id' => \Tenant::id(),
+                        'c5_chatuser_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'c5_chatuser_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
                         'c5_chatuser_um_user_id;IN' => $all_user_ids,
                     ],
@@ -182,7 +188,7 @@ class ChatMessages extends API
                     // new invites
                     if (empty($all_invited_users[$v])) {
                         $create_invite_result = $chat_invite_ar->fill([
-                            'c5_chatinvite_tenant_id' => \Tenant::id(),
+                            'c5_chatinvite_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                             'c5_chatinvite_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
                             'c5_chatinvite_um_user_id' => $v,
                             'c5_chatinvite_um_user_name' => null,
@@ -202,7 +208,7 @@ class ChatMessages extends API
                                 'c5_chatinvite_mentions_count;=;~~' => 'c5_chatinvite_mentions_count + 1'
                             ])
                             ->whereMultiple('AND', [
-                                'c5_chatinvite_tenant_id' => \Tenant::id(),
+                                'c5_chatinvite_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                                 'c5_chatinvite_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
                                 'c5_chatinvite_um_user_id' => $v,
                             ])
@@ -220,7 +226,7 @@ class ChatMessages extends API
         if (!empty($this->values['c5_chatmessage_thread_c5_chatmessage_id'])) {
             $thread_message_data = ChatMessagesModel::getSingleStatic([
                 'where' => [
-                    'c5_chatmessage_tenant_id' => \Tenant::id(),
+                    'c5_chatmessage_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'c5_chatmessage_id' => $this->values['c5_chatmessage_thread_c5_chatmessage_id'],
                 ]
             ]);
@@ -248,7 +254,7 @@ class ChatMessages extends API
         if (!empty($this->values['c5_chatmessage_um_usrsign_id'])) {
             $signature = Signatures::getSingleStatic([
                 'where' => [
-                    'um_usrsign_tenant_id' => \Tenant::id(),
+                    'um_usrsign_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'um_usrsign_id' => $this->values['c5_chatmessage_um_usrsign_id'],
                     'um_usrsign_user_id' => $this->values['c5_chatmessage_um_user_id'],
                 ]
@@ -261,7 +267,7 @@ class ChatMessages extends API
         if (!empty($this->values['c5_chatmessage_um_usrterm_id'])) {
             $terms = Terms::getSingleStatic([
                 'where' => [
-                    'um_usrterm_tenant_id' => \Tenant::id(),
+                    'um_usrterm_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'um_usrterm_id' => $this->values['c5_chatmessage_um_usrterm_id'],
                     'um_usrterm_user_id' => $this->values['c5_chatmessage_um_user_id'],
                 ]
@@ -284,7 +290,7 @@ class ChatMessages extends API
             if (!empty($this->values['c5_chatmessage_image_settings_json']['ai_agent_code'])) {
                 $image_agent = Agents::getSingleStatic([
                     'where' => [
-                        'ai_agent_tenant_id' => \Tenant::id(),
+                        'ai_agent_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'ai_agent_code' => $this->values['c5_chatmessage_image_settings_json']['ai_agent_code'],
                         'ai_agent_image' => 1,
                     ]
@@ -297,7 +303,7 @@ class ChatMessages extends API
             if (empty($this->values['c5_chatmessage_image_settings_json']['ai_agent_code'])) {
                 $image_agent = Agents::getPrimaryRecordStatic([
                     'where' => [
-                        'ai_agent_tenant_id' => \Tenant::id(),
+                        'ai_agent_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'ai_agent_image' => 1,
                     ]
                 ]);
@@ -323,7 +329,7 @@ class ChatMessages extends API
             if (!empty($this->values['c5_chatmessage_sound_settings_json']['ai_agent_code'])) {
                 $image_agent = Agents::getSingleStatic([
                     'where' => [
-                        'ai_agent_tenant_id' => \Tenant::id(),
+                        'ai_agent_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'ai_agent_code' => $this->values['c5_chatmessage_sound_settings_json']['ai_agent_code'],
                         'ai_agent_image' => 1,
                     ]
@@ -336,7 +342,7 @@ class ChatMessages extends API
             if (empty($this->values['c5_chatmessage_sound_settings_json']['ai_agent_code'])) {
                 $image_agent = Agents::getPrimaryRecordStatic([
                     'where' => [
-                        'ai_agent_tenant_id' => \Tenant::id(),
+                        'ai_agent_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'ai_agent_sound' => 1,
                     ]
                 ]);
@@ -360,7 +366,7 @@ class ChatMessages extends API
             if (!empty($this->values['c5_chatmessage_transcript_settings_json']['ai_agent_code'])) {
                 $image_agent = Agents::getSingleStatic([
                     'where' => [
-                        'ai_agent_tenant_id' => \Tenant::id(),
+                        'ai_agent_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'ai_agent_code' => $this->values['c5_chatmessage_transcript_settings_json']['ai_agent_code'],
                         'ai_agent_transcript' => 1,
                     ]
@@ -373,7 +379,7 @@ class ChatMessages extends API
             if (empty($this->values['c5_chatmessage_transcript_settings_json']['ai_agent_code'])) {
                 $image_agent = Agents::getPrimaryRecordStatic([
                     'where' => [
-                        'ai_agent_tenant_id' => \Tenant::id(),
+                        'ai_agent_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'ai_agent_transcript' => 1,
                     ]
                 ]);
@@ -410,6 +416,9 @@ class ChatMessages extends API
         if (is_json($this->values['c5_chatmessage_form_result_json'])) {
             $this->values['c5_chatmessage_form_result_json'] = json_decode($this->values['c5_chatmessage_form_result_json'], true);
         }
+        if (is_json($this->values['c5_chatmessage_context_json'])) {
+            $this->values['c5_chatmessage_context_json'] = json_decode($this->values['c5_chatmessage_context_json'], true);
+        }
         // no ia we set is_new to 0
         if (!empty($chat_data['c5_chat_no_ai'])) {
             $this->values['c5_chatmessage_thread_is_new'] = 0;
@@ -431,6 +440,7 @@ class ChatMessages extends API
             // message
             'c5_chatmessage_language_code' => $this->values['c5_chatmessage_language_code'],
             'c5_chatmessage_message' => sanitize_string_tags($this->values['c5_chatmessage_message'], 'script_only'),
+            'c5_chatmessage_context_json' => $this->values['c5_chatmessage_context_json'] ?? null,
             'c5_chatmessage_is_edited' => 0,
             'c5_chatmessage_have_mention' => $c5_chatmessage_have_mention,
             'c5_chatmessage_mention_users_json' => $c5_chatmessage_mention_users_json,
@@ -467,6 +477,8 @@ class ChatMessages extends API
             'c5_chatmessage_form_settings_json' => $this->values['c5_chatmessage_form_settings_json'] ?? null,
             'c5_chatmessage_form_result_json' => $this->values['c5_chatmessage_form_result_json'] ?? null,
             'c5_chatmessage_form_status_id' => $this->values['c5_chatmessage_form_status_id'] ?? null,
+            // token
+            'c5_chatmessage_bearer_token' => $this->values['bearer_token'] ?? null,
             // other
             'c5_chatmessage_parent_c5_chatmessage_id' => $this->values['c5_chatmessage_parent_c5_chatmessage_id'] ?? null,
             'c5_chatmessage_updated_timestamp' => $c5_chatmessage_updated_timestamp,
@@ -476,6 +488,27 @@ class ChatMessages extends API
             $this->rollback();
             return $this->finish(HTTPConstants::Status500InternalServerError, $new_message_result);
         }
+        // save to main db
+        $dbname = \Application::get('application.structure.settings.db.default.dbname');
+        $global_db_object = Db::getDbFromDatabase();
+        $global_db_result = TenantChanges::collectionStatic([
+            'db_object' => $global_db_object
+        ])->merge([
+            'tm_tntchange_id' => null,
+            'tm_tntchange_tm_tntcngtype_code' => 'C5_CHAT_MESSAGE',
+            'tm_tntchange_tm_database_code' => $dbname,
+            'tm_tntchange_tm_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
+            'tm_tntchange_tm_module_id' => null,
+            'tm_tntchange_name' => 'Chat Message #' . $new_message_result['new_serials']['c5_chatmessage_id'],
+            'tm_tntchange_counter' => 1,
+            'tm_tntchange_tm_tntcngstatus_id' => 10,
+            'tm_tntchange_inactive' => 0,
+        ]);
+        if (!$global_db_result['success']) {
+            $this->rollback();
+            return $this->finish(HTTPConstants::Status500InternalServerError, $global_db_result);
+        }
+        // update chat message count
         $total_messages = $messages_ar->queryBuilder()
             ->select()
             ->columns([
@@ -483,7 +516,7 @@ class ChatMessages extends API
                 'user_messages_counter' => "SUM(CASE WHEN c5_chatmessage_no_data_model_role_code = 'user' THEN 1 ELSE 0 END)"
             ])
             ->whereMultiple('AND', [
-                'c5_chatmessage_tenant_id' => \Tenant::id(),
+                'c5_chatmessage_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                 'c5_chatmessage_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
             ])
             ->query();
@@ -499,7 +532,7 @@ class ChatMessages extends API
             }
         }
         $result = $chats_ar->touch([
-            'c5_chat_tenant_id' => \Tenant::id(),
+            'c5_chat_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
             'c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
             'c5_chat_message_count' => $total_messages_counter,
         ] + $c5_chat_name, ['updated']);
@@ -515,12 +548,12 @@ class ChatMessages extends API
                     'counter' => 'COUNT(*)',
                 ])
                 ->whereMultiple('AND', [
-                    'c5_chatmessage_tenant_id' => \Tenant::id(),
+                    'c5_chatmessage_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'c5_chatmessage_thread_c5_chatmessage_id' => $this->values['c5_chatmessage_thread_c5_chatmessage_id'],
                 ])
                 ->query()['rows'][0]['counter'] ?? 1;
             $thread_result = (new MessagesAR())->fill([
-                'c5_chatmessage_tenant_id' => \Tenant::id(),
+                'c5_chatmessage_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                 'c5_chatmessage_id' => $this->values['c5_chatmessage_thread_c5_chatmessage_id'],
                 'c5_chatmessage_is_thread' => 1,
                 'c5_chatmessage_thread_c5_chatmessage_id' => null,
@@ -539,13 +572,13 @@ class ChatMessages extends API
                     'counter' => 'COUNT(*)',
                 ])
                 ->whereMultiple('AND', [
-                    'c5_chatmessage_tenant_id' => \Tenant::id(),
+                    'c5_chatmessage_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'c5_chatmessage_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
                     'c5_chatmessage_um_user_id' => $this->values['c5_chatmessage_um_user_id']
                 ])
                 ->query();
             $result = $chat_users_ar->touch([
-                'c5_chatuser_tenant_id' => \Tenant::id(),
+                'c5_chatuser_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                 'c5_chatuser_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
                 'c5_chatuser_um_user_id' => $this->values['c5_chatmessage_um_user_id'],
                 'c5_chatuser_message_count' => $total_user_messages['rows'][0]['counter'],
@@ -558,7 +591,8 @@ class ChatMessages extends API
             }
         }
         // update other users
-        $result = \Numbers\Users\Chats\Helper\Chats::updateChatUserStats([
+        $result = ChatsHelper::updateChatUserStats([
+            'c5_chatmessage_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
             'c5_chatmessage_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
         ]);
         if (!$result['success']) {
@@ -592,7 +626,7 @@ class ChatMessages extends API
                 $color = Colors::getColorsAndInitials($user[0]['um_user_name']);
                 $chat_users_ar = new ChatUsersAR();
                 $chat_user_result = $chat_users_ar->fill([
-                    'c5_chatuser_tenant_id' => \Tenant::id(),
+                    'c5_chatuser_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'c5_chatuser_c5_chat_id' => $k,
                     'c5_chatuser_um_user_id' => $user[0]['um_user_id'],
                     'c5_chatuser_um_user_name' => $user[0]['um_user_name'],
@@ -610,7 +644,7 @@ class ChatMessages extends API
                 }
                 // if its different chat
                 $channel_mentions_new_result = \API::runLocal(ChatMessagesAPI::class, 'postPostMessage', [
-                    'c5_chatmessage_tenant_id' => $options['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
+                    'c5_chatmessage_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'c5_chatmessage_c5_chat_id' => $k,
                     'c5_chatmessage_um_user_id' => $user[0]['um_user_id'],
                     'c5_chatmessage_sm_session_id' => null,
@@ -637,7 +671,7 @@ class ChatMessages extends API
                 return $this->finish(HTTPConstants::Status500InternalServerError, $batch_helper_save);
             }
             $batch_update_message_result = (new MessagesAR())->fill([
-                'c5_chatmessage_tenant_id' => \Tenant::id(),
+                'c5_chatmessage_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                 'c5_chatmessage_id' => $new_message_result['new_serials']['c5_chatmessage_id'],
                 'c5_chatmessage_tm_batchentry_code' => $batch_helper_save['tm_batchentry_code'],
                 'c5_chatmessage_batch_context_counter' => $batch_helper_save['batch_context_counter'],
@@ -650,7 +684,7 @@ class ChatMessages extends API
         // mark thread as read
         if (!empty($this->values['c5_chatmessage_thread_c5_chatmessage_id'])) {
             $result = ChatUserThreadUnreads::collectionStatic()->merge([
-                'c5_chatusrthrdunrd_tenant_id' => $options['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
+                'c5_chatusrthrdunrd_tenant_id' => $this->values['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                 'c5_chatusrthrdunrd_c5_chat_id' => $this->values['c5_chatmessage_c5_chat_id'],
                 'c5_chatusrthrdunrd_um_user_id' => $this->values['c5_chatmessage_um_user_id'],
                 'c5_chatusrthrdunrd_thread_c5_chatmessage_id' => $this->values['c5_chatmessage_thread_c5_chatmessage_id'],
@@ -742,6 +776,7 @@ class ChatMessages extends API
         'um_user_id' => ['name' => 'User #', 'domain' => 'user_id', 'null' => true],
         'sm_session_id' => ['name' => 'Session #', 'domain' => 'session_id', 'null' => true],
         'c5_chatmessage_is_thread_id' => ['name' => 'Thread Message #', 'domain' => 'message_id', 'null' => true],
+        'as_array' => ['name' => 'As Array', 'type' => 'boolean'],
     ];
     public $postGetMessages_result_danger = \Validator::RESULT_DANGER;
     public $postGetMessages_result_success = RESULT_SUCCESS;
@@ -1099,7 +1134,7 @@ class ChatMessages extends API
         return $this->finish(HTTPConstants::Status200OK, [
             'success' => $result['success'],
             'error' => $result['error'],
-            'messages' => $result['rows'],
+            'messages' => !empty($this->values['as_array']) ? array_values($result['rows']) : $result['rows'],
             'last' => $last,
             // side bar data
             'channels' => $chat_channel_data,
@@ -1319,7 +1354,7 @@ class ChatMessages extends API
             return $this->finish(HTTPConstants::Status500InternalServerError, $result);
         }
         // update other users
-        $result = \Numbers\Users\Chats\Helper\Chats::updateChatUserStats([
+        $result = ChatsHelper::updateChatUserStats([
             'c5_chatmessage_c5_chat_id' => $this->values['c5_chatuser_c5_chat_id'],
         ]);
         $this->commit();
@@ -1819,6 +1854,73 @@ class ChatMessages extends API
             'success' => $result['success'],
             'error' => $result['error'],
             'context' => $result['context'],
+        ]);
+    }
+
+    /**
+     * Post create chat
+     */
+    public $postCreateChat_name = 'Create chat';
+    public $postCreateChat_description = 'Use this API to create chat.';
+    public $postCreateChat_columns = [
+        'um_user_id' => ['required' => true, 'name' => 'User #', 'domain' => 'user_id'],
+        'um_user_name' => ['required' => true, 'name' => 'User Name', 'domain' => 'name'],
+        'c5_chat_name' => ['sometimes' => true, 'name' => 'Chat Name', 'domain' => 'name'],
+        'c5_chatstarttype_code' => ['required' => true, 'name' => 'Type', 'domain' => 'group_code', 'options_model' => '\Numbers\Users\Chats\Model\Chat\ChatTypes'],
+        'ai_agent_code' => ['required' => true, 'name' => 'Agent', 'domain' => 'code255', 'options_model' => '\Numbers\AI\SDK\Model\Agents'],
+        'c5_chat_external_id' => ['sometimes' => true, 'name' => 'External #', 'domain' => 'external_id', 'null' => true],
+        // other
+        'bearer_token' => ['required' => true, 'domain' => 'token', 'name' => 'Bearer Token', 'loc' => 'NF.Form.BearerToken', 'from_application' => 'flag.global.__bearer_token'],
+    ];
+    public $postCreateChat_result_danger = \Validator::RESULT_DANGER;
+    public $postCreateChat_result_success = RESULT_SUCCESS;
+    public function postCreateChat()
+    {
+        $result  = ChatsHelper::create([
+            'um_user_id' => $this->values['um_user_id'],
+            'sm_session_id' => $this->values['bearer_token_decoded']['data']['sid'] ?? null,
+            'um_user_name' => $this->values['um_user_name'],
+            'c5_chat_name' => $this->values['c5_chat_name'] ?? null,
+            'c5_chattype_code' => $this->values['c5_chatstarttype_code'],
+            'c5_chat_ai_agent_code' => $this->values['ai_agent_code'],
+            'c5_chat_external_id' => $this->values['c5_chat_external_id'] ?? null,
+        ]);
+        return $this->finish(HTTPConstants::isSuccess($result['success']), $result);
+    }
+
+    /**
+     * Post list chats
+     */
+    public $postChatList_name = 'List chats';
+    public $postChatList_description = 'Use this API to list chats.';
+    public $postChatList_columns = [
+        'um_user_id' => ['required' => true, 'name' => 'User #', 'domain' => 'user_id'],
+        'c5_chat_external_id' => ['sometimes' => true, 'name' => 'External #', 'domain' => 'external_id', 'null' => true],
+        // other
+        'bearer_token' => ['required' => true, 'domain' => 'token', 'name' => 'Bearer Token', 'loc' => 'NF.Form.BearerToken', 'from_application' => 'flag.global.__bearer_token'],
+    ];
+    public $postChatList_result_danger = \Validator::RESULT_DANGER;
+    public $postChatList_result_success = RESULT_SUCCESS;
+    public function postChatList()
+    {
+        $result = ChatsDataSource::getStatic([
+            'where' => [
+                'um_user_id' => $this->values['um_user_id'],
+                'sm_session_id' => $this->values['bearer_token_decoded']['data']['sid'] ?? null,
+                'load_all_ordered' => true,
+                'c5_chat_external_id' => $this->values['c5_chat_external_id'] ?? null,
+            ],
+            'pk' => ['c5_chat_id'],
+        ]);
+        $index = 1;
+        foreach ($result as $k => $v) {
+            $result[$k]['c5_chat_name_extended'] = $index . '. ' . ($v['c5_chat_name'] ?? ('Chat #' . $v['c5_chat_id']));
+            $index++;
+        }
+        return $this->finish(HTTPConstants::isSuccess(true), [
+            'success' => true,
+            'error' => [],
+            'data' => array_values($result),
         ]);
     }
 }

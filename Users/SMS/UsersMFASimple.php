@@ -31,6 +31,6 @@ class UsersMFASimple extends SMS
 
     public function renderMessage(& $form)
     {
-        return $form->values['message'];
+        return strip_tags($form->values['message'] ?? '');
     }
 }

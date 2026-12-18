@@ -43,7 +43,7 @@ class DepartmentsAR extends ActiveRecord
     }
 
     /**
-     * SBU #
+     * Department #
      *
      *
      *

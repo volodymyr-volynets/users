@@ -44,6 +44,7 @@ class Users extends Base
         'top' => ['default_row_type' => 'grid', 'order' => 100],
         'tabs' => ['default_row_type' => 'grid', 'order' => 500, 'type' => 'tabs'],
         'tabs2' => ['default_row_type' => 'grid', 'order' => 600, 'type' => 'tabs'],
+        'tabs3' => ['default_row_type' => 'grid', 'order' => 650, 'type' => 'tabs'],
         'assignment_tabs' => ['default_row_type' => 'grid', 'order' => 700, 'type' => 'tabs'],
         'buttons' => ['default_row_type' => 'grid', 'order' => 900],
         // child containers
@@ -62,6 +63,26 @@ class Users extends Base
             'required' => true,
             'order' => 35000,
             'acl_subresource_edit' => ['UM::USER_ROLES']
+        ],
+        'positions_container' => [
+            'type' => 'details',
+            'details_rendering_type' => 'table',
+            'details_new_rows' => 1,
+            'details_key' => '\Numbers\Users\Users\Model\User\Positions',
+            'details_pk' => ['um_usrpos_um_position_id'],
+            'required' => false,
+            'order' => 35000,
+            'acl_subresource_edit' => ['UM::USER_POSITIONS']
+        ],
+        'memberships_container' => [
+            'type' => 'details',
+            'details_rendering_type' => 'table',
+            'details_new_rows' => 1,
+            'details_key' => '\Numbers\Users\Users\Model\User\Memberships',
+            'details_pk' => ['um_usrmembership_um_memberspgroup_code', 'um_usrmembership_um_membershplan_code', 'um_usrmembership_um_membershplprice_id'],
+            'required' => false,
+            'order' => 35000,
+            'acl_subresource_edit' => ['UM::USER_MEMBERSHIPS']
         ],
         'organizations_container' => [
             'type' => 'details',
@@ -357,8 +378,14 @@ class Users extends Base
             'realms' => ['order' => 350, 'label_name' => 'Realms', 'acl_subresource_hide' => ['UM::USER_REALMS']],
             'domains' => ['order' => 360, 'label_name' => 'Domains', 'acl_subresource_hide' => ['UM::USER_DOMAINS']],
             'classifications' => ['order' => 375, 'label_name' => 'Classifications', 'acl_subresource_hide' => ['UM::USER_CLASSIFICATIONS']],
-            'permissions' => ['order' => 400, 'label_name' => 'Int. Perm.', 'acl_subresource_hide' => ['UM::USER_PERMISSIONS']],
-            'external_permissions' => ['order' => 410, 'label_name' => 'Ext. Perm.', 'acl_subresource_hide' => ['UM::USER_PERMISSIONS']],
+            'positions' => ['order' => 380, 'label_name' => 'Positions', 'acl_subresource_hide' => ['UM::USER_POSITIONS']],
+            'memberships' => ['order' => 390, 'label_name' => 'Memberships', 'acl_subresource_hide' => ['UM::USER_MEMBERSHIPS']],
+        ],
+        'tabs3' => [
+            'permissions' => ['order' => 400, 'label_name' => 'Internal Permissions', 'acl_subresource_hide' => ['UM::USER_PERMISSIONS']],
+            'permission_modules' => ['order' => 410, 'label_name' => 'Internal Modules', 'acl_subresource_hide' => ['UM::USER_PERMISSIONS']],
+            'external_permissions' => ['order' => 420, 'label_name' => 'External Permissions', 'acl_subresource_hide' => ['UM::USER_PERMISSIONS']],
+            'external_modules' => ['order' => 430, 'label_name' => 'External Modules', 'acl_subresource_hide' => ['UM::USER_PERMISSIONS']],
             'apis' => ['order' => 450, 'label_name' => 'API(s)', 'acl_subresource_hide' => ['UM::USER_APIS']],
             'notifications' => ['order' => 500, 'label_name' => 'Notifications', 'acl_subresource_hide' => ['UM::USER_NOTIFICATIONS']],
             'features' => ['order' => 600, 'label_name' => 'Features', 'acl_subresource_hide' => ['UM::USER_FEATURES']],
@@ -442,18 +469,28 @@ class Users extends Base
             'classifications' => [
                 'classifications' => ['container' => 'classifications_container', 'order' => 100],
             ],
+            'positions' => [
+                'positions' => ['container' => 'positions_container', 'order' => 100],
+            ],
+            'memberships' => [
+                'memberships' => ['container' => 'memberships_container', 'order' => 100],
+            ]
+        ],
+        'tabs3' => [
             'assignments' => [
                 'assignments' => ['container' => 'assignment_tabs', 'order' => 100],
             ],
             'permissions' => [
                 'permissions' => ['container' => 'permissions_container', 'order' => 100],
-                '__permission_separator' => ['container' => 'permission_modules_separator_container', 'order' => 200],
-                'permission_modules' => ['container' => 'permission_modules_container', 'order' => 300],
+            ],
+            'permission_modules' => [
+                'permission_modules' => ['container' => 'permission_modules_container', 'order' => 100],
             ],
             'external_permissions' => [
                 'external_permissions' => ['container' => 'external_permissions_container', 'order' => 100],
-                '__external_permission_separator' => ['container' => 'external_permission_modules_separator_container', 'order' => 200],
-                'external_permission_modules_container' => ['container' => 'external_permission_modules_container', 'order' => 300],
+            ],
+            'external_modules' => [
+                'external_modules' => ['container' => 'external_permission_modules_container', 'order' => 100],
             ],
             'apis' => [
                 'apis' => ['container' => 'apis_container', 'order' => 100],
@@ -542,10 +579,14 @@ class Users extends Base
                 'um_user_login_last_set' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Password Last Changed', 'type' => 'date', 'persistent' => true, 'method' => 'calendar', 'calendar_icon' => 'right', 'percent' => 50, 'readonly' => true, 'skip_during_export' => true],
                 'um_user_login_password_new' => ['order' => 2, 'label_name' => 'Reset Password', 'domain' => 'password', 'method' => 'password', 'percent' => 50, 'required' => false, 'empty_value' => true, 'skip_during_export' => true, 'method_renderer' => 'self::renderNewPasswordMethodRenderer', 'autocomplete' => 'new-password']
             ],
+            'sep21' => [
+                self::SEPARATOR_HORIZONTAL => ['order' => 1, 'row_order' => 250, 'label_name' => 'Clearance & Weight', 'icon' => 'fa-solid fa-weight-hanging', 'percent' => 100],
+            ],
             'um_user_weight' => [
                 'um_user_weight' => ['order' => 1, 'row_order' => 300, 'label_name' => 'Weight', 'domain' => 'weight', 'null' => true, 'percent' => 25],
+                'um_user_sm_secclearlevel_id' => ['order' => 2, 'label_name' => 'Clearance Level', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Backend\System\Modules\Model\Security\ClearanceLevels', 'options_options' => ['i18n' => 'skip_sorting']],
             ],
-            'sep2' => [
+            'sep22' => [
                 self::SEPARATOR_HORIZONTAL => ['order' => 1, 'row_order' => 400, 'label_name' => 'Multi Factor Authentication', 'icon' => 'fa-solid fa-sign-in-alt', 'percent' => 100],
             ],
             'um_user_um_mfasettyp_code' => [
@@ -620,6 +661,32 @@ class Users extends Base
             'row1' => [
                 'um_usrrol_role_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Role', 'domain' => 'role_id', 'required' => true, 'null' => true, 'details_unique_select' => true, 'percent' => 95, 'method' => 'select', 'searchable' => true, 'options_model' => '\Numbers\Users\Users\DataSource\Roles', 'onchange' => 'this.form.submit();'],
                 'um_usrrol_inactive' => ['order' => 2, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
+            ]
+        ],
+        'positions_container' => [
+            'row1' => [
+                'um_usrpos_on_sbu_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'SBU', 'domain' => 'sbu_id', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Users\Organizations\Model\StrategicBusinessUnits::optionsActive', 'onchange' => 'this.form.submit();'],
+                'um_usrpos_on_department_id' => ['order' => 2, 'label_name' => 'Department #', 'domain' => 'department_id', 'null' => true, 'required' => true, 'percent' => 30, 'method' => 'select', 'options_model' => '\Numbers\Users\Organizations\Model\Departments::optionsActive', 'options_depends' => ['on_department_sbu_id' => 'um_usrpos_on_sbu_id'], 'onchange' => 'this.form.submit();'],
+                'um_usrpos_um_position_id' => ['order' => 3, 'label_name' => 'Position', 'domain' => 'position_id', 'null' => true, 'required' => true, 'details_unique_select' => true, 'percent' => 40, 'method' => 'select', 'searchable' => true, 'options_model' => '\Numbers\Users\Users\Model\Positions::optionsActive', 'options_depends' => ['um_position_on_department_id' => 'um_usrpos_on_department_id'], 'onchange' => 'this.form.submit();'],
+                'um_usrpos_inactive' => ['order' => 4, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
+            ],
+            'row2' => [
+                'um_usrpos_effective_from' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Effective From', 'type' => 'date', 'null' => true, 'required' => true, 'percent' => 15, 'method' => 'calendar', 'calendar_icon' => 'right'],
+                'um_usrpos_effective_to' => ['order' => 2, 'label_name' => 'Effective To', 'type' => 'date', 'null' => true, 'percent' => 15, 'method' => 'calendar', 'calendar_icon' => 'right'],
+                'um_usrpos_um_positemptype_code' => ['order' => 3, 'label_name' => 'Employment Type', 'domain' => 'group_code', 'null' => true, 'required' => true, 'percent' => 55, 'method' => 'select', 'options_model' => '\Numbers\Users\Users\Model\Position\EmploymentTypes'],
+                'um_usrpos_primary' => ['order' => 4, 'label_name' => 'Primary', 'type' => 'boolean', 'required' => true, 'percent' => 5],
+            ]
+        ],
+        'memberships_container' => [
+            'row1' => [
+                'um_usrmembership_um_memberspgroup_code' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Group', 'domain' => 'code', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Users\Users\Model\Membership\Groups::optionsActive', 'onchange' => 'this.form.submit();'],
+                'um_usrmembership_um_membershplan_code' => ['order' => 2, 'label_name' => 'Plan', 'domain' => 'code', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Users\Users\Model\Membership\Plans::optionsActive', 'options_depends' => ['um_membershplan_um_memberspgroup_code' => 'detail::um_usrmembership_um_memberspgroup_code'], 'onchange' => 'this.form.submit();'],
+                'um_usrmembership_um_membershplprice_id' => ['order' => 3, 'label_name' => 'Plan Detail', 'domain' => 'detail_id', 'null' => true, 'required' => true, 'percent' => 50, 'method' => 'select', 'options_model' => '\Numbers\Users\Users\Model\Membership\Plan\Prices', 'options_depends' => ['um_membershplprice_um_membershplan_code' => 'detail::um_usrmembership_um_membershplan_code']],
+            ],
+            'row2' => [
+                'um_usrmembership_effective_from' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Effective From', 'type' => 'date', 'null' => true, 'required' => true, 'percent' => 50, 'method' => 'calendar', 'calendar_icon' => 'right'],
+                'um_usrmembership_effective_to' => ['order' => 2, 'label_name' => 'Effective To', 'type' => 'date', 'null' => true, 'percent' => 45, 'method' => 'calendar', 'calendar_icon' => 'right'],
+                'um_usrmembership_inactive' => ['order' => 3, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
             ]
         ],
         'organizations_container' => [
@@ -697,11 +764,6 @@ class Users extends Base
                 'um_usrsubres_inactive' => ['order' => 3, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 15]
             ],
         ],
-        'permission_modules_separator_container' => [
-            'permission_modules_separator_container' => [
-                self::SEPARATOR_HORIZONTAL => ['order' => 100, 'row_order' => 100, 'label_name' => 'Internal Modules', 'icon' => 'fa-solid fa-dice-d6', 'percent' => 100],
-            ],
-        ],
         'permission_modules_container' => [
             'row1' => [
                 'um_usrprmmod_module_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Module #', 'domain' => 'module_id', 'null' => true, 'required' => true, 'percent' => 50, 'method' => 'select', 'options_model' => '\Numbers\Tenants\Tenants\Model\Modules', 'onchange' => 'this.form.submit();'],
@@ -744,11 +806,6 @@ class Users extends Base
                 'um_usrextprsub_inactive' => ['order' => 3, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 15]
             ],
         ],
-        'external_permission_modules_separator_container' => [
-            'external_permission_modules_separator_container' => [
-                self::SEPARATOR_HORIZONTAL => ['order' => 100, 'row_order' => 100, 'label_name' => 'External Modules', 'icon' => 'fa-solid fa-dice-d6', 'percent' => 100],
-            ],
-        ],
         'external_permission_modules_container' => [
             'row1' => [
                 'um_usrextprmmod_um_extmdids_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Module #', 'domain' => 'module_id', 'null' => true, 'required' => true, 'percent' => 50, 'method' => 'select', 'options_model' => '\Numbers\Users\Users\Model\Resource\ExternalModuleIDs', 'onchange' => 'this.form.submit();'],
@@ -789,7 +846,7 @@ class Users extends Base
         ],
         'domains_container' => [
             'row1' => [
-                'um_usrdommap_um_domain_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Domain', 'domain' => 'domain_id', 'required' => true, 'null' => true, 'details_unique_select' => true, 'percent' => 80, 'method' => 'select', 'searchable' => true, 'options_model' => '\Numbers\Users\Users\Model\Realms::optionsActive', 'onchange' => 'this.form.submit();'],
+                'um_usrdommap_um_domain_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Domain', 'domain' => 'domain_id', 'required' => true, 'null' => true, 'details_unique_select' => true, 'percent' => 80, 'method' => 'select', 'searchable' => true, 'options_model' => '\Numbers\Users\Users\Model\Domains::optionsActive', 'onchange' => 'this.form.submit();'],
                 'um_usrdommap_primary' => ['order' => 2, 'label_name' => 'Primary', 'type' => 'boolean', 'percent' => 15],
                 'um_usrdommap_inactive' => ['order' => 3, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5],
             ]
@@ -960,6 +1017,18 @@ class Users extends Base
                 'pk' => ['um_usrrol_tenant_id', 'um_usrrol_user_id', 'um_usrrol_role_id'],
                 'type' => '1M',
                 'map' => ['um_user_tenant_id' => 'um_usrrol_tenant_id', 'um_user_id' => 'um_usrrol_user_id'],
+            ],
+            '\Numbers\Users\Users\Model\User\Positions' => [
+                'name' => 'UM User Positions',
+                'pk' => ['um_usrpos_tenant_id', 'um_usrpos_user_id', 'um_usrpos_um_position_id'],
+                'type' => '1M',
+                'map' => ['um_user_tenant_id' => 'um_usrpos_tenant_id', 'um_user_id' => 'um_usrpos_user_id'],
+            ],
+            '\Numbers\Users\Users\Model\User\Memberships' => [
+                'name' => 'UM User Memberships',
+                'pk' => ['um_usrmembership_tenant_id', 'um_usrmembership_user_id', 'um_usrmembership_um_memberspgroup_code', 'um_usrmembership_um_membershplan_code', 'um_usrmembership_um_membershplprice_id'],
+                'type' => '1M',
+                'map' => ['um_user_tenant_id' => 'um_usrmembership_tenant_id', 'um_user_id' => 'um_usrmembership_user_id'],
             ],
             '\Numbers\Users\Users\Model\User\Organizations' => [
                 'name' => 'UM User Organizations',

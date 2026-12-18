@@ -1,0 +1,153 @@
+<% php %>
+    $__generated_options = \SQL2::validate([
+        'tenant_id' => ['required' => true, 'domain' => 'tenant_id'],
+        'role_ids' => ['sometimes' => true, 'domain' => 'role_id[]'],
+		'team_ids' => ['sometimes' => true, 'domain' => 'team_id[]'],
+		'realm_ids' => ['sometimes' => true, 'domain' => 'realm_id[]'],
+		'domain_ids' => ['sometimes' => true, 'domain' => 'domain_id[]'],
+		'classification_ids' => ['sometimes' => true, 'domain' => 'classification_id[]'],
+    ], $__generated_options);
+    extract($__generated_options, EXTR_OVERWRITE);
+<% end php %>
+
+WITH RECURSIVE roles_recursive_acl(table_type, table_id) AS (
+	SELECT
+		table_a.table_type,
+		table_a.table_id,
+		0 AS level_id
+	FROM (
+		SELECT
+			'__blank' AS table_type,
+			0 AS table_id,
+			0 AS child_id
+
+		<% !empty ($role_ids) %>
+			UNION
+
+			SELECT
+				'role_ids' AS table_type,
+				um_role_id AS table_id,
+				0 AS child_id
+			FROM public.um_roles a1
+			WHERE um_role_tenant_id = <% int $tenant_id %>
+				AND um_role_id IN (<% in $role_ids %>)
+		<% end !empty %>
+
+		<% !empty ($team_ids) %>
+			UNION
+
+			SELECT
+				'team_ids' AS table_type,
+				um_team_id AS table_id,
+				0 AS child_id
+			FROM public.um_user_teams b1
+			WHERE um_team_tenant_id = <% int $tenant_id %>
+				AND um_team_id IN (<% in $team_ids %>)
+		<% end !empty %>
+
+		<% !empty ($realm_ids) %>
+			UNION
+
+			SELECT
+				'realm_ids' AS table_type,
+				um_realm_id AS table_id,
+				0 AS child_id
+			FROM public.um_realms c1
+			WHERE um_realm_tenant_id = <% int $tenant_id %>
+				AND um_realm_id IN (<% in $realm_ids %>)
+		<% end !empty %>
+
+		<% !empty ($domain_ids) %>
+			UNION
+
+			SELECT
+				'domain_ids' AS table_type,
+				um_domain_id AS table_id,
+				0 AS child_id
+			FROM public.um_domains d1
+			WHERE um_domain_tenant_id = <% int $tenant_id %>
+				AND um_domain_id IN (<% in $domain_ids %>)
+		<% end !empty %>
+
+		<% !empty ($classification_ids) %>
+			UNION
+
+			SELECT
+				'classification_ids' AS table_type,
+				um_classification_id AS table_id,
+				0 AS child_id
+			FROM public.um_classifications e1
+			WHERE um_classification_tenant_id = <% int $tenant_id %>
+				AND um_classification_id IN (<% in $classification_ids %>)
+		<% end !empty %>
+	) table_a
+
+	UNION
+
+	SELECT
+		table_b.table_type,
+		table_b.table_id,
+		a2a.level_id + 1 AS level_id
+	FROM (
+		SELECT
+			'__blank2' AS table_type,
+			0 AS table_id,
+			0 AS child_id
+
+		<% !empty ($role_ids) %>
+			UNION
+
+			SELECT
+				'role_ids' AS table_type,
+				um_rolrol_parent_role_id AS table_id,
+				um_rolrol_child_role_id AS child_id
+			FROM public.um_role_children a2
+			WHERE um_rolrol_tenant_id = <% int $tenant_id %>
+		<% end !empty %>
+
+		<% !empty ($team_ids) %>
+			UNION
+
+			SELECT
+				'team_ids' AS table_type,
+				um_temtem_parent_team_id AS table_id,
+				um_temtem_child_team_id AS child_id
+			FROM public.um_team_children b2
+			WHERE um_temtem_tenant_id = <% int $tenant_id %>
+		<% end !empty %>
+
+		<% !empty ($realm_ids) %>
+			UNION
+
+			SELECT
+				'realm_ids' AS table_type,
+				um_rearea_parent_um_realm_id AS table_id,
+				um_rearea_child_um_realm_id AS child_id
+			FROM public.um_realm_children c2
+			WHERE um_rearea_tenant_id = <% int $tenant_id %>
+		<% end !empty %>
+
+		<% !empty ($domain_ids) %>
+			UNION
+
+			SELECT
+				'domain_ids' AS table_type,
+				um_domdom_parent_um_domain_id AS table_id,
+				um_domdom_child_um_domain_id AS child_id
+			FROM public.um_domain_children d2
+			WHERE um_domdom_tenant_id = <% int $tenant_id %>
+		<% end !empty %>
+
+		<% !empty ($classification_ids) %>
+			UNION
+
+			SELECT
+				'classification_ids' AS table_type,
+				um_clscls_parent_um_classification_id AS table_id,
+				um_clscls_child_um_classification_id AS child_id
+			FROM public.um_classification_children e2
+			WHERE um_clscls_tenant_id = <% int $tenant_id %>
+		<% end !empty %>
+	) table_b
+	JOIN roles_recursive_acl a2a ON a2a.table_type = table_b.table_type AND a2a.table_id = table_b.child_id
+)

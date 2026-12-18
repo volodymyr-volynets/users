@@ -34,6 +34,7 @@ class Domains extends Table
         'um_domain_icon' => ['name' => 'Icon', 'domain' => 'icon', 'null' => true],
         'um_domain_weight' => ['name' => 'Weight', 'domain' => 'weight', 'null' => true], // based on this field priorities would be set
         'um_domain_global' => ['name' => 'Global', 'type' => 'boolean'],
+        'um_domain_sm_secclearlevel_id' => ['name' => 'Clearance Level #', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null],
         'um_domain_inactive' => ['name' => 'Inactive', 'type' => 'boolean']
     ];
     public $constraints = [
@@ -54,7 +55,7 @@ class Domains extends Table
     public $options_map = [
         'um_domain_name' => 'name',
         'um_domain_code' => 'name',
-        'um_domain_name*' => 'avatar_circle_small',
+        'um_domain_name*' => 'avatar_domain_small',
         'um_domain_inactive' => 'inactive',
     ];
     public $options_active = [

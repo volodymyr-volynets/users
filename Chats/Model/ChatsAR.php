@@ -315,6 +315,23 @@ class ChatsAR extends ActiveRecord
     }
 
     /**
+     * External #
+     *
+     *
+     *
+     * {domain{external_id}}
+     *
+     * @var string|null Domain: external_id Type: varchar
+     */
+    public string|null $c5_chat_external_id = null {
+        get => $this->c5_chat_external_id;
+        set {
+            $this->setFullPkAndFilledColumn('c5_chat_external_id', $value);
+            $this->c5_chat_external_id = $value;
+        }
+    }
+
+    /**
      * Inactive
      *
      *

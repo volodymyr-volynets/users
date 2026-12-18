@@ -44,6 +44,7 @@ class Authorize
             'data' => [],
             'session_id' => null,
             'bearer_token' => null,
+            'refresh_token' => null,
             'hold' => false,
             'mfa' => false,
         ];
@@ -140,6 +141,83 @@ class Authorize
                     $result['error'] = array_merge($result['error'], $bearer_token_result['error']);
                     return $result;
                 }
+            } elseif ($options['as_jwt']) {
+                $session_options = \Application::get('flag.global.session.options') ?? [];
+                if (!empty($options['session_start']) && session_status() != PHP_SESSION_ACTIVE) {
+                    $_SESSION = [];
+                    $_SESSION['numbers']['flag_generated_by_system'] = true;
+                    \Session::start($session_options);
+                }
+                // access token
+                $crypt_jwt = new \Crypt('jwt');
+                $result['bearer_token'] = $crypt_jwt->jwtEncodeStandalone([
+                    'tid' => \Tenant::id(),
+                    'uid' => $user['id'],
+                    'una' => $user['name'],
+                    'uip' => \Request::ip(),
+                    'sid' => session_id(),
+                    'shv' => true,
+                    'iat' => (int) \Format::now('unix'),
+                    'exp' => (int) \Format::now('unix', ['add_seconds' => \Session::$default_options['gc_maxlifetime']]),
+                    // permissions
+                    'per' => [
+                        'organizations' => $user['organizations'],
+                        'groups' => $user['group_ids'],
+                        // permission based
+                        'roles' => $user['role_ids'],
+                        'teams' => $user['teams'],
+                        'realms' => $user['realms'],
+                        'domains' => $user['domains'],
+                        'classifications' => $user['classifications'],
+                    ],
+                    // a must
+                    'aud' => $options['token_audience'] ?? ['auth'],
+                ]);
+                // refresh token
+                $result['refresh_token'] = $crypt_jwt->jwtEncodeStandalone([
+                    'tid' => \Tenant::id(),
+                    'uid' => $user['id'],
+                    'uip' => \Request::ip(),
+                    'sid' => session_id(),
+                    'shv' => false,
+                    'iat' => (int) \Format::now('unix'),
+                    'exp' => (int) \Format::now('unix', ['add_seconds' => 30 * 24 * 60 * 60]),
+                    // a must
+                    'aud' => ['refresh'],
+                ]);
+                // start session
+                if (!empty($options['session_start'])) {
+                    \Application::set('flag.global.__bearer_token', $result['bearer_token']);
+                }
+                $_SESSION['numbers']['__bearer_token'] = $result['bearer_token'];
+                // add token to db
+                $bearer_token_result = BearerTokens::collectionStatic()->mergeMultiple([
+                    [
+                        'a3_bearertoken_tenant_id' => \Tenant::id(),
+                        'a3_bearertoken_id' => $result['bearer_token'],
+                        'a3_bearertoken_a3_beartoktype_code' => 'AUTH',
+                        'a3_bearertoken_started' => \Format::now('timestamp'),
+                        'a3_bearertoken_expires' => \Format::now('timestamp', ['add_seconds' => \Session::$default_options['gc_maxlifetime']]),
+                        'a3_bearertoken_session_id' => session_id(),
+                        'a3_bearertoken_user_id' => $user['id'],
+                        'a3_bearertoken_user_ip' => \Request::ip(),
+                        'a3_bearertoken_inactive' => 0
+                    ], [
+                        'a3_bearertoken_tenant_id' => \Tenant::id(),
+                        'a3_bearertoken_id' => $result['refresh_token'],
+                        'a3_bearertoken_a3_beartoktype_code' => 'REFRESH',
+                        'a3_bearertoken_started' => \Format::now('timestamp'),
+                        'a3_bearertoken_expires' => \Format::now('timestamp', ['add_seconds' => 30 * 24 * 60 * 60]),
+                        'a3_bearertoken_session_id' => session_id(),
+                        'a3_bearertoken_user_id' => $user['id'],
+                        'a3_bearertoken_user_ip' => \Request::ip(),
+                        'a3_bearertoken_inactive' => 0
+                    ]
+                ]);
+                if (!$bearer_token_result['success']) {
+                    $result['error'] = array_merge($result['error'], $bearer_token_result['error']);
+                    return $result;
+                }
             }
             \User::userAuthorize($user);
             $result['session_id'] = session_id();
@@ -160,17 +238,26 @@ class Authorize
      * Authorize with user #
      *
      * @param int $user_id
+     * @param bool $skip_login_enabled
+     * @param array $options
+     *      bool as_bearer
      * @return array
      */
-    public static function authorizeWithUserId(int $user_id): array
+    public static function authorizeWithUserId(int $user_id, bool $skip_login_enabled = false, array $options = []): array
     {
         $result = [
             'success' => false,
-            'error' => []
+            'error' => [],
+            'data' => []
         ];
         do {
             $datasource = new Login();
-            $user = $datasource->get(['where' => ['user_id' => $user_id]]);
+            $user = $datasource->get([
+                'where' => [
+                    'user_id' => $user_id,
+                    'skip_login_enabled' => $skip_login_enabled ? 1 : 0
+                ]
+            ]);
             if (empty($user)) {
                 break;
             }
@@ -184,8 +271,35 @@ class Authorize
             // authorize entity if we got here
             unset($user['login_password']);
             \User::userAuthorize($user);
+            // if we need to generate bearer token
+            if (!empty($options['as_bearer'])) {
+                $crypt = new \Crypt();
+                $session_options = \Application::get('flag.global.session.options') ?? [];
+                if (!empty($options['session_start']) && session_status() != PHP_SESSION_ACTIVE) {
+                    $_SESSION = [];
+                    $_SESSION['numbers']['flag_generated_by_system'] = true;
+                    \Session::start($session_options);
+                }
+                $result['bearer_token'] = $crypt->bearerAuthorizationTokenCreate('REG', $user['id'], \Tenant::id(), \Request::ip(), session_id());
+                if (!empty($options['session_start'])) {
+                    \Application::set('flag.global.__bearer_token', $result['bearer_token']);
+                }
+                $_SESSION['numbers']['__bearer_token'] = $result['bearer_token'];
+                // add token to db
+                $bearer_token_result = BearerTokens::collectionStatic()->merge([
+                    'a3_bearertoken_tenant_id' => \Tenant::id(),
+                    'a3_bearertoken_id' => $result['bearer_token'],
+                    'a3_bearertoken_started' => \Format::now('timestamp'),
+                    'a3_bearertoken_expires' => \Format::now('timestamp', ['add_seconds' => \Session::$default_options['gc_maxlifetime']]),
+                    'a3_bearertoken_session_id' => session_id(),
+                    'a3_bearertoken_user_id' => $user['id'],
+                    'a3_bearertoken_user_ip' => \Request::ip(),
+                    'a3_bearertoken_inactive' => 0
+                ]);
+            }
             // success
             $result['success'] = true;
+            $result['data'] = $user;
         } while (0);
         return $result;
     }

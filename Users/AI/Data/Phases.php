@@ -21,7 +21,8 @@ class Phases extends Import
                 'pk' => ['wg_phasestep_tenant_id', 'wg_phasestep_code'],
                 'model' => '\Numbers\Users\Widgets\Phases\Model\Steps',
                 'method' => 'save',
-                'submodule_exists' => ['Numbers.Users.Users']
+                'submodule_exists' => ['Numbers.Users.Users'],
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [

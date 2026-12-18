@@ -20,7 +20,8 @@ class ImportExternalActions extends Import
             'options' => [
                 'pk' => ['um_extactn_tenant_id', 'um_extactn_id'],
                 'model' => '\Numbers\Users\Users\Model\Resource\ExternalActions',
-                'method' => 'save'
+                'method' => 'save',
+                'tenants_mode' => 'this',
             ],
             'data' => [
                 [
@@ -62,7 +63,8 @@ class ImportExternalActions extends Import
             'options' => [
                 'pk' => ['um_extactn_tenant_id', 'um_extactn_id'],
                 'model' => '\Numbers\Users\Users\Model\Resource\ExternalActions',
-                'method' => 'save'
+                'method' => 'save',
+                'tenants_mode' => 'this',
             ],
             'data' => [
                 [
@@ -117,7 +119,8 @@ class ImportExternalActions extends Import
             'options' => [
                 'pk' => ['um_extactn_tenant_id', 'um_extactn_id'],
                 'model' => '\Numbers\Users\Users\Model\Resource\ExternalActions',
-                'method' => 'save'
+                'method' => 'save',
+                'tenants_mode' => 'this',
             ],
             'data' => [
                 [

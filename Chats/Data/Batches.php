@@ -20,7 +20,8 @@ class Batches extends Import
             'options' => [
                 'pk' => ['tm_batchtype_tenant_id', 'tm_batchtype_code'],
                 'model' => '\Numbers\Tenants\Widgets\Batches\Model\Types',
-                'method' => 'save_insert_new'
+                'method' => 'save_insert_new',
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [

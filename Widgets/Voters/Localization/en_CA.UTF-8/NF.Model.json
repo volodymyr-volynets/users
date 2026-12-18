@@ -1,0 +1,14 @@
+{
+    "": "",
+    "Code": "Code",
+    "Inactive": "Inactive",
+    "Name": "Name",
+    "OptimisticLock": "Optimistic Lock",
+    "OwnerTypeID": "Owner Type #",
+    "PercentPass": "Percent Pass",
+    "PercentPercent": "Percent (%)",
+    "TenantID": "Tenant #",
+    "Type": "Type",
+    "UMVoterTypes": "U/M Voter Types",
+    "YesNo": "Yes / No"
+}

@@ -36,6 +36,9 @@ use Numbers\Users\Users\Model\User\Group\Map as UserGroupMap;
 use Numbers\Users\Users\Model\Domains;
 use Numbers\Users\Users\Model\Realms;
 use Numbers\Users\Users\Model\Settings;
+use Numbers\Users\Users\Model\Membership\Plans;
+use Numbers\Users\Users\Model\User\Memberships;
+use Numbers\Users\Users\Model\Classifications;
 
 class Login extends DataSource
 {
@@ -76,6 +79,10 @@ class Login extends DataSource
             'type' => 'a.um_user_type_id',
             'name' => 'a.um_user_name',
             'company' => 'a.um_user_company',
+            // first and last
+            'first_name' => 'a.um_user_first_name',
+            'last_name' => 'a.um_user_last_name',
+            'title' => 'a.um_user_title',
             // contact
             'email' => 'a.um_user_email',
             'email2' => 'a.um_user_email2',
@@ -90,6 +97,9 @@ class Login extends DataSource
             'login_username' => 'a.um_user_login_username',
             'login_password' => 'a.um_user_login_password',
             'login_last_set' => 'COALESCE(a.um_user_login_last_set, a.um_user_inserted_timestamp)',
+            // security
+            'clearance' => 'a.um_user_sm_secclearlevel_id',
+            'weight' => 'a.um_user_weight',
             // inactive & hold
             'hold' => 'a.um_user_hold',
             'inactive' => 'a.um_user_inactive',
@@ -102,28 +112,39 @@ class Login extends DataSource
             'organization_countries' => 'c.organization_countries',
             'super_admin' => 'b.super_admin',
             'maximum_role_weight' => 'b.maximum_role_weight',
+            'maximum_role_clearance' => 'b.maximum_role_clearance',
             'linked_accounts' => 'g.linked_accounts',
             // teams
             'teams' => 'h.teams',
             'team_codes' => 'h.team_codes',
             'team_names' => 'h.team_names',
             'maximum_team_weight' => 'h.maximum_team_weight',
+            'maximum_team_clearance' => 'h.maximum_team_clearance',
             // realms
             'realms' => 'r.realms',
             'realm_codes' => 'r.realm_codes',
             'realm_names' => 'r.realm_names',
             'maximum_realm_weight' => 'r.maximum_realm_weight',
+            'maximum_realm_clearance' => 'r.maximum_realm_clearance',
             // domains
             'domains' => 'd2.domains',
             'domain_codes' => 'd2.domain_codes',
             'domain_names' => 'd2.domain_names',
             'maximum_domain_weight' => 'd2.maximum_domain_weight',
+            'maximum_domain_clearance' => 'd2.maximum_domain_clearance',
+            //
+            'classifications' => 'cls.classifications',
+            'classification_codes' => 'cls.classification_codes',
+            'classification_names' => 'cls.classification_names',
+            'maximum_classification_weight' => 'cls.maximum_classification_weight',
+            'maximum_classification_clearance' => 'cls.maximum_classification_clearance',
             // groups
             'group_ids' => 'g0.group_ids',
             'group_codes' => 'g0.group_codes',
             'group_names' => 'g0.group_names',
-            // max cumulative weight
-            'max_cumulative_weight' => 'GREATEST(b.maximum_role_weight, h.maximum_team_weight, r.maximum_realm_weight, d2.maximum_domain_weight)',
+            // max cumulatives
+            'max_cumulative_weight' => 'GREATEST(b.maximum_role_weight, h.maximum_team_weight, r.maximum_realm_weight, d2.maximum_domain_weight, cls.maximum_classification_weight)',
+            'max_cumulative_clearance' => 'GREATEST(COALESCE(b.maximum_role_clearance, 0), COALESCE(a.um_user_sm_secclearlevel_id, 0), COALESCE(cls.maximum_classification_clearance, 0), COALESCE(h.maximum_team_clearance, 0), COALESCE(d2.maximum_domain_clearance, 0), COALESCE(r.maximum_realm_clearance, 0))',
             // feature
             'features' => 'j.features',
             'notifications' => 'm.notifications',
@@ -161,6 +182,8 @@ class Login extends DataSource
             'um_user_um_mfasettyp_code' => 'a.um_user_um_mfasettyp_code',
             'um_user_um_mfatype_code' => 'a.um_user_um_mfatype_code',
             'um_user_totp_encrypted' => 'a.um_user_totp_encrypted',
+            // memberships
+            'membership_plans' => 'mb.membership_plans',
         ]);
         // joins
         $this->query->join('LEFT', function (& $query) {
@@ -171,7 +194,8 @@ class Login extends DataSource
                 'role_ids' => $query->db_object->sqlHelper('string_agg', ['expression' => $query->db_object->cast('inner_b.um_role_id', 'varchar'), 'delimiter' => ';;']),
                 'role_names' => $query->db_object->sqlHelper('string_agg', ['expression' => "inner_b.um_role_name", 'delimiter' => ';;']),
                 'super_admin' => 'SUM(inner_b.um_role_super_admin)',
-                'maximum_role_weight' => 'MAX(inner_b.um_role_weight)'
+                'maximum_role_weight' => 'MAX(inner_b.um_role_weight)',
+                'maximum_role_clearance' => 'MAX(COALESCE(inner_b.um_role_sm_secclearlevel_id, 0))',
             ]);
             // join
             $query->join('INNER', new Roles(), 'inner_b', 'ON', [
@@ -245,6 +269,7 @@ class Login extends DataSource
                 'team_codes' => $query->db_object->sqlHelper('string_agg', ['expression' => "concat_ws('::', inner_h_team.um_team_code)", 'delimiter' => ';;']),
                 'team_names' => $query->db_object->sqlHelper('string_agg', ['expression' => "concat_ws('::', inner_h_team.um_team_name)", 'delimiter' => ';;']),
                 'maximum_team_weight' => 'MAX(inner_h_team.um_team_weight)',
+                'maximum_team_clearance' => 'MAX(COALESCE(inner_h_team.um_team_sm_secclearlevel_id, 0))',
             ]);
             // join
             $query->join('INNER', new Teams(), 'inner_h_team', 'ON', [
@@ -363,6 +388,7 @@ class Login extends DataSource
                 'realm_codes' => $query->db_object->sqlHelper('string_agg', ['expression' => "concat_ws('::', inner_r_realm.um_realm_code)", 'delimiter' => ';;']),
                 'realm_names' => $query->db_object->sqlHelper('string_agg', ['expression' => "concat_ws('::', inner_r_realm.um_realm_name)", 'delimiter' => ';;']),
                 'maximum_realm_weight' => 'MAX(inner_r_realm.um_realm_weight)',
+                'maximum_realm_clearance' => 'MAX(COALESCE(inner_r_realm.um_realm_sm_secclearlevel_id, 0))',
             ]);
             // join
             $query->join('INNER', new Realms(), 'inner_r_realm', 'ON', [
@@ -381,6 +407,7 @@ class Login extends DataSource
                 'domain_codes' => $query->db_object->sqlHelper('string_agg', ['expression' => "concat_ws('::', inner_d2_domain.um_domain_code)", 'delimiter' => ';;']),
                 'domain_names' => $query->db_object->sqlHelper('string_agg', ['expression' => "concat_ws('::', inner_d2_domain.um_domain_name)", 'delimiter' => ';;']),
                 'maximum_domain_weight' => 'MAX(inner_d2_domain.um_domain_weight)',
+                'maximum_domain_clearance' => 'MAX(COALESCE(inner_d2_domain.um_domain_sm_secclearlevel_id, 0))',
             ]);
             // join
             $query->join('INNER', new Domains(), 'inner_d2_domain', 'ON', [
@@ -391,8 +418,48 @@ class Login extends DataSource
         }, 'd2', 'ON', [
             ['AND', ['a.um_user_id', '=', 'd2.um_usrdommap_user_id', true], false]
         ]);
+        $this->query->join('LEFT', function (& $query) {
+            $query = Memberships::queryBuilderStatic(['alias' => 'inner_mb1'])->select();
+            $query->columns([
+                'inner_mb1.um_usrmembership_user_id',
+                'membership_plans' => $query->db_object->sqlHelper('string_agg', ['expression' => "concat_ws('~~', inner_mb1.um_usrmembership_um_memberspgroup_code, inner_mb1.um_usrmembership_um_membershplan_code, inner_mb1.um_usrmembership_um_membershplprice_id, inner_mb2.um_membershplan_name, inner_mb3.um_memberspgroup_name)", 'delimiter' => ';;']),
+            ]);
+            // join
+            $query->join('INNER', new Plans(), 'inner_mb2', 'ON', [
+                ['AND', ['inner_mb1.um_usrmembership_um_membershplan_code', '=', 'inner_mb2.um_membershplan_code', true], false]
+            ]);
+            $query->join('INNER', new \Numbers\Users\Users\Model\Membership\Groups(), 'inner_mb3', 'ON', [
+                ['AND', ['inner_mb1.um_usrmembership_um_memberspgroup_code', '=', 'inner_mb3.um_memberspgroup_code', true], false]
+            ]);
+            $query->groupby(['inner_mb1.um_usrmembership_user_id']);
+            $query->where('AND', ['inner_mb1.um_usrmembership_inactive', '=', 0]);
+            $query->where('AND', ['inner_mb2.um_membershplan_inactive', '=', 0]);
+            $query->where('AND', ['inner_mb3.um_memberspgroup_inactive', '=', 0]);
+        }, 'mb', 'ON', [
+            ['AND', ['a.um_user_id', '=', 'mb.um_usrmembership_user_id', true], false]
+        ]);
         $this->query->join('LEFT', new Settings(), 'um_settings', 'ON', [
             ['AND', ['a.um_user_tenant_id', '=', 'um_settings.um_setting_tenant_id', true], false]
+        ]);
+        $this->query->join('LEFT', function (& $query) {
+            $query = \Numbers\Users\Users\Model\Classification\Map::queryBuilderStatic(['alias' => 'inner_cls'])->select();
+            $query->columns([
+                'inner_cls.um_usrclsmap_user_id',
+                'classification_codes' => $query->db_object->sqlHelper('string_agg', ['expression' => "inner_cls2.um_classification_code", 'delimiter' => ';;']),
+                'classifications' => $query->db_object->sqlHelper('string_agg', ['expression' => $query->db_object->cast('inner_cls2.um_classification_id', 'varchar'), 'delimiter' => ';;']),
+                'classification_names' => $query->db_object->sqlHelper('string_agg', ['expression' => "inner_cls2.um_classification_name", 'delimiter' => ';;']),
+                'maximum_classification_weight' => 'MAX(inner_cls2.um_classification_weight)',
+                'maximum_classification_clearance' => 'MAX(COALESCE(inner_cls2.um_classification_sm_secclearlevel_id, 0))',
+            ]);
+            // join
+            $query->join('INNER', new Classifications(), 'inner_cls2', 'ON', [
+                ['AND', ['inner_cls.um_usrclsmap_um_classification_id', '=', 'inner_cls2.um_classification_id', true], false]
+            ]);
+            $query->groupby(['inner_cls.um_usrclsmap_user_id']);
+            $query->where('AND', ['inner_cls.um_usrclsmap_inactive', '=', 0]);
+            $query->where('AND', ['inner_cls2.um_classification_inactive', '=', 0]);
+        }, 'cls', 'ON', [
+            ['AND', ['a.um_user_id', '=', 'cls.um_usrclsmap_user_id', true], false]
         ]);
         // where
         if (empty($parameters['skip_login_enabled'])) {
@@ -504,6 +571,25 @@ class Login extends DataSource
                 $data[$k]['domain_codes'] = explode(';;', $v['domain_codes']);
             } else {
                 $data[$k]['domain_codes'] = [];
+            }
+            // classifications
+            if (!empty($v['classifications'])) {
+                $data[$k]['classifications'] = explode(';;', $v['classifications']);
+                foreach ($data[$k]['classifications'] as $k2 => $v2) {
+                    $data[$k]['classifications'][$k2] = (int) $v2;
+                }
+            } else {
+                $data[$k]['classifications'] = [];
+            }
+            if (!empty($v['classification_names'])) {
+                $data[$k]['classification_names'] = explode(';;', $v['classification_names']);
+            } else {
+                $data[$k]['classification_names'] = [];
+            }
+            if (!empty($v['classification_codes'])) {
+                $data[$k]['classification_codes'] = explode(';;', $v['classification_codes']);
+            } else {
+                $data[$k]['classification_codes'] = [];
             }
             // groups
             if (!empty($v['group_ids'])) {
@@ -645,6 +731,21 @@ class Login extends DataSource
                 }
             } else {
                 $data[$k]['policy_groups'] = [];
+            }
+            // membership plans
+            $data[$k]['membership_plans'] = [];
+            if (!empty($v['membership_plans'])) {
+                $temp = explode(';;', $v['membership_plans']);
+                foreach ($temp as $v2) {
+                    $v2 = explode('~~', $v2);
+                    $data[$k]['membership_plans'][$v2[0]] = [
+                        'group_code' => $v2[0],
+                        'group_name' => $v2[4],
+                        'plan_code' => $v2[1],
+                        'plan_name' => $v2[3],
+                        'detail_id' => intval($v2[2]),
+                    ];
+                }
             }
         }
         return $data;

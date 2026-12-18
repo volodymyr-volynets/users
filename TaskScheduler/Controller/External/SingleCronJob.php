@@ -87,14 +87,23 @@ class SingleCronJob extends Controller
             ]);
             if (!$job_result['success']) {
                 $result['error'] = array_merge($result['error'], $job_result['error']);
+                // update job
+                $execute_job_model->merge([
+                    'ts_execjb_tenant_id' => $exec_tenant_id,
+                    'ts_execjb_id' => $exec_job_id,
+                    'ts_execjb_status' => 40,
+                    'ts_execjb_result' => $job_result,
+                ]);
                 break;
+            } else {
+                // update job
+                $execute_job_model->merge([
+                    'ts_execjb_tenant_id' => $exec_tenant_id,
+                    'ts_execjb_id' => $exec_job_id,
+                    'ts_execjb_status' => 30,
+                    'ts_execjb_result' => $job_result,
+                ]);
             }
-            // update job
-            $execute_job_model->merge([
-                'ts_execjb_tenant_id' => $exec_tenant_id,
-                'ts_execjb_id' => $exec_job_id,
-                'ts_execjb_status' => 30
-            ]);
             // success
             $result['success'] = true;
         } while (0);

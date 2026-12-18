@@ -1,11 +1,15 @@
 {
     "Daemons": "Daemons",
+    "ExecutedJobs": "Executed Jobs",
     "Global": "Global",
     "Jobs": "Jobs",
     "Operations": "Operations",
     "SystemManagement": "System Management",
     "TSDaemons": "T/S Daemons",
+    "TSExecutedJobs": "T/S Executed Jobs",
     "TSJobs": "T/S Jobs",
+    "TSRunTaskCommand": "T/S Run Task (Command)",
     "TSTaskScheduler": "T/S Task Scheduler",
-    "TaskScheduler": "Task Scheduler"
+    "TaskScheduler": "Task Scheduler",
+    "UseThisCommandToRunTaskDot": "Use this command to run task."
 }

@@ -34,6 +34,7 @@ class Realms extends Table
         'um_realm_icon' => ['name' => 'Icon', 'domain' => 'icon', 'null' => true],
         'um_realm_weight' => ['name' => 'Weight', 'domain' => 'weight', 'null' => true], // based on this field priorities would be set
         'um_realm_global' => ['name' => 'Global', 'type' => 'boolean'],
+        'um_realm_sm_secclearlevel_id' => ['name' => 'Clearance Level #', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null],
         'um_realm_inactive' => ['name' => 'Inactive', 'type' => 'boolean']
     ];
     public $constraints = [

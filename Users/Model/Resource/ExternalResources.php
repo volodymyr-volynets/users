@@ -44,6 +44,8 @@ class ExternalResources extends Table
         // weight
         'um_extresrc_weight_enabled' => ['name' => 'Weight Enabled', 'type' => 'boolean'],
         'um_extresrc_weight_value' => ['name' => 'Weight Value', 'domain' => 'weight', 'null' => true],
+        // clearance level, nullable means public
+        'um_extresrc_sm_secclearlevel_id' => ['name' => 'Clearance Level #', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null],
         // menu
         'um_extresrc_menu_url' => ['name' => 'Menu URL', 'type' => 'text', 'null' => true],
         // other

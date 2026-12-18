@@ -20,7 +20,8 @@ class Notifications extends Import
             'options' => [
                 'pk' => ['sm_feature_code'],
                 'model' => '\Numbers\Backend\System\Modules\Model\Collection\Module\Features',
-                'method' => 'save'
+                'method' => 'save',
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
@@ -160,7 +161,8 @@ class Notifications extends Import
             'options' => [
                 'pk' => ['sm_notification_code'],
                 'model' => '\Numbers\Backend\System\Modules\Model\Notifications',
-                'method' => 'save'
+                'method' => 'save',
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
@@ -216,7 +218,7 @@ Thank you!',
                 ],
                 [
                     'sm_notification_code' => 'UM::EMAIL_SEND_MESSAGE',
-                    'sm_notification_name' => 'U/M Email Send Messsage',
+                    'sm_notification_name' => 'U/M Email Send Message',
                     'sm_notification_subject' => '',
                     'sm_notification_body' => '',
                     'sm_notification_inactive' => 0
@@ -251,7 +253,7 @@ Thank you!',
                 [
                     'sm_notification_code' => 'UM::EMAIL_MFA_SIMPLE',
                     'sm_notification_name' => 'U/M Email MFA (Simple)',
-                    'sm_notification_subject' => '[message_type]: [occasion]',
+                    'sm_notification_subject' => '([tenant_name]) [message_type]: [occasion]',
                     'sm_notification_body' => '',
                     'sm_notification_important' => 1,
                     'sm_notification_email_model_code' => '\Numbers\Users\Users\Email\UsersMFASimple',

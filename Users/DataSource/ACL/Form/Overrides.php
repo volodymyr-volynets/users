@@ -43,7 +43,10 @@ class Overrides extends DataSource
         ]);
         // where
         $this->query->where('AND', function (& $query) {
-            $query->where('OR', ['a.um_formoverride_role_id', '=', \User::get('role_ids')]);
+            $role_ids = \User::get('role_ids');
+            if (!empty($role_ids)) {
+                $query->where('OR', ['a.um_formoverride_role_id', '=', \User::get('role_ids')]);
+            }
             $query->where('OR', function (& $query) {
                 $query->where('AND', ['a.um_formoverride_role_weight', 'IS NOT', null]);
                 $query->where('AND', ['a.um_formoverride_role_weight', '>=', \User::get('maximum_role_weight')]);

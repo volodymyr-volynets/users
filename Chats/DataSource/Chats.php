@@ -46,10 +46,12 @@ class Chats extends DataSource
         'c5_chatchannel_code' => ['name' => 'Channel Code', 'domain' => 'group_code'],
         'load_nearest_5' => ['name' => 'Load Nearest 5', 'type' => 'boolean'],
         'load_all' => ['name' => 'Load All', 'type' => 'boolean'],
+        'load_all_ordered' => ['name' => 'Load All (Ordered)', 'type' => 'boolean'],
         'skip_channels' => ['name' => 'Skip Channels', 'type' => 'boolean'],
         'only_channels' => ['name' => 'Only Channels', 'type' => 'boolean'],
         'for_current_user' => ['name' => 'For Current User', 'type' => 'boolean'],
         'c5_chat_provide_welcome' => ['name' => 'Provide Welcome', 'type' => 'boolean'],
+        'c5_chat_external_id' => ['name' => 'External #', 'domain' => 'external_id', 'null' => true],
     ];
 
     public function query($parameters, $options = [])
@@ -72,6 +74,7 @@ class Chats extends DataSource
             'a.c5_chat_c5_chatchannel_code',
             'a.c5_chat_c5_chattype_code',
             'a.c5_chat_no_ai',
+            'a.c5_chat_external_id',
             'a.c5_chat_inactive',
             // chat users
             'b.c5_chatuser_um_user_id',
@@ -197,6 +200,9 @@ class Chats extends DataSource
                 });
             });
         }
+        if (!empty($parameters['c5_chat_external_id'])) {
+            $this->query->where('AND', ['a.c5_chat_external_id', '=', $parameters['c5_chat_external_id']]);
+        }
         if (!empty($parameters['skip_channels'])) {
             $this->query->where('AND', ['a.c5_chat_c5_chatchannel_code', 'IS', null]);
         } elseif (!empty($parameters['only_channels'])) {
@@ -206,6 +212,9 @@ class Chats extends DataSource
             $this->query->where('AND', ['a.c5_chat_provide_welcome', '=', 1]);
         }
         if (!empty($parameters['load_all'])) {
+            $this->query->orderby(['c5_chat_updated_timestamp' => SORT_DESC]);
+            $this->query->limit(5000);
+        } elseif (!empty($parameters['load_all_ordered'])) {
             $this->query->orderby(['c5_chat_updated_timestamp' => SORT_DESC]);
             $this->query->limit(5000);
         } elseif (!empty($parameters['load_nearest_5'])) {
@@ -242,7 +251,7 @@ class Chats extends DataSource
                         $temp = explode('::', $v2);
                         $key = $v0 == 'c5_user_avatars_string' ? (int) $temp[0] : $temp[0];
                         $photo_url = $temp[5] ?? null;
-                        if (!empty(getenv('NF_IS_CONTAINER'))) {
+                        if ($photo_url && !empty(getenv('NF_IS_CONTAINER'))) {
                             $photo_url = str_replace(['http://localhost/', 'https://localhost/'], \Request::host(), $photo_url);
                         }
                         $data[$k]['c5_avatar_string_all'][] = [

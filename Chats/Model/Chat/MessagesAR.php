@@ -315,6 +315,23 @@ class MessagesAR extends ActiveRecord
     }
 
     /**
+     * Context (JSON)
+     *
+     *
+     *
+     *
+     *
+     * @var mixed Type: json
+     */
+    public mixed $c5_chatmessage_context_json = null {
+        get => $this->c5_chatmessage_context_json;
+        set {
+            $this->setFullPkAndFilledColumn('c5_chatmessage_context_json', $value);
+            $this->c5_chatmessage_context_json = $value;
+        }
+    }
+
+    /**
      * Have Mention
      *
      *
@@ -719,6 +736,23 @@ class MessagesAR extends ActiveRecord
         set {
             $this->setFullPkAndFilledColumn('c5_chatmessage_form_status_id', $value);
             $this->c5_chatmessage_form_status_id = $value;
+        }
+    }
+
+    /**
+     * Bearer Token
+     *
+     *
+     *
+     * {domain{token}}
+     *
+     * @var string|null Domain: token Type: varchar
+     */
+    public string|null $c5_chatmessage_bearer_token = null {
+        get => $this->c5_chatmessage_bearer_token;
+        set {
+            $this->setFullPkAndFilledColumn('c5_chatmessage_bearer_token', $value);
+            $this->c5_chatmessage_bearer_token = $value;
         }
     }
 

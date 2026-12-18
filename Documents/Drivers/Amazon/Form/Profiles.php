@@ -35,7 +35,7 @@ class Profiles extends Base
     public $elements = [
         'top' => [
             'dt_amzprofile_id' => [
-                'dt_amzprofile_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Resource #', 'domain' => 'resource_id_sequence', 'percent' => 95, 'navigation' => true],
+                'dt_amzprofile_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Profile #', 'domain' => 'profile_id_sequence', 'percent' => 95, 'navigation' => true],
                 'dt_amzprofile_inactive' => ['order' => 2, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
             ],
             'dt_amzprofile_name' => [

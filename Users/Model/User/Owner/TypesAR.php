@@ -145,6 +145,23 @@ class TypesAR extends ActiveRecord
     }
 
     /**
+     * Module Code
+     *
+     *
+     *
+     * {domain{module_code}}
+     *
+     * @var string|null Domain: module_code Type: char
+     */
+    public string|null $um_ownertype_module_code = null {
+        get => $this->um_ownertype_module_code;
+        set {
+            $this->setFullPkAndFilledColumn('um_ownertype_module_code', $value);
+            $this->um_ownertype_module_code = $value;
+        }
+    }
+
+    /**
      * Inactive
      *
      *

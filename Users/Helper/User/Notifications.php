@@ -22,9 +22,9 @@ class Notifications
      *
      * @param int $user_id
      */
-    public static function sendPasswordChangeEmail(int $user_id)
+    public static function sendPasswordChangeEmail(int $user_id, string $sm_notification_code = 'UM::EMAIL_PASSWORD_CHANGED')
     {
-        return Sender::notifySingleUser('UM::EMAIL_PASSWORD_CHANGED', $user_id, '', [
+        return Sender::notifySingleUser($sm_notification_code, $user_id, '', [
             'replace' => [
                 'body' => [
                     '[Name]' => null,
@@ -39,10 +39,11 @@ class Notifications
      * Send password reset email
      *
      * @param int $um_user_id
+     * @param string $sm_notification_code
      */
-    public static function sendPasswordResetEmail(int $um_user_id)
+    public static function sendPasswordResetEmail(int $um_user_id, string $sm_notification_code = 'UM::EMAIL_RESET_PASSWORD')
     {
-        return Sender::notifySingleUser('UM::EMAIL_RESET_PASSWORD', $um_user_id, '', [
+        return Sender::notifySingleUser($sm_notification_code, $um_user_id, '', [
             'form' => [
                 'input' => [
                     'um_user_id' => $um_user_id
@@ -244,6 +245,7 @@ class Notifications
             ],
             'replace' => [
                 'subject' => [
+                    '[tenant_name]' => \Application::get('application.structure.settings.tenant.name') ?? 'System',
                     '[message_type]' => loc('NF.Form.2StepVerification', '2 - Step Verification'),
                     '[occasion]' => $occasion,
                 ],

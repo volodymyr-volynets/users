@@ -197,6 +197,24 @@ class Roles extends Base
             'details_pk' => ['um_rolextprmmod_um_extmdids_id', 'um_rolextprmmod_um_extactn_id'],
             'order' => 35000,
         ],
+        // models
+        'model_prefixes_container' => [
+            'type' => 'details',
+            'details_rendering_type' => 'table',
+            'details_new_rows' => 1,
+            'details_key' => '\Numbers\Users\Users\Model\Role\Model\Prefixes',
+            'details_pk' => ['um_rolmpr_id'],
+            'details_autoincrement' => ['um_rolmpr_id'],
+            'order' => 35000,
+        ],
+        'model_module_ids_container' => [
+            'type' => 'details',
+            'details_rendering_type' => 'table',
+            'details_new_rows' => 1,
+            'details_key' => '\Numbers\Users\Users\Model\Role\Model\ModuleIDs',
+            'details_pk' => ['um_rolmdl_module_code', 'um_rolmdl_module_id', 'um_rolmdl_model_id'],
+            'order' => 35000,
+        ],
     ];
 
     public $rows = [
@@ -214,7 +232,8 @@ class Roles extends Base
             'notifications' => ['order' => 400, 'label_name' => 'Notifications'],
             'features' => ['order' => 450, 'label_name' => 'Features'],
             'flags' => ['order' => 500, 'label_name' => 'Flags'],
-            'policies' => ['order' => 600, 'label_name' => 'Policies'],
+            'models' => ['order' => 600, 'label_name' => 'Models'],
+            'policies' => ['order' => 700, 'label_name' => 'Policies'],
         ]
     ];
     public $elements = [
@@ -260,6 +279,11 @@ class Roles extends Base
             'flags' => [
                 'flags' => ['container' => 'flags_container', 'order' => 100],
             ],
+            'models' => [
+                'models' => ['container' => 'model_prefixes_container', 'order' => 100],
+                '__model_separator' => ['container' => 'model_separator', 'order' => 200],
+                'module_ids' => ['container' => 'model_module_ids_container', 'order' => 300],
+            ],
             'policies' => [
                 'policies' => ['container' => 'policy_container', 'order' => 100],
                 'separator_2' => ['container' => 'separator_2', 'order' => 150],
@@ -274,8 +298,9 @@ class Roles extends Base
                 'um_role_inactive' => ['order' => 5, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 15]
             ],
             'um_role_icon' => [
-                'um_role_icon' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Icon', 'domain' => 'icon', 'null' => true, 'percent' => 50, 'method' => 'select', 'options_model' => '\Numbers\Frontend\HTML\FontAwesome\Model\Icons::options', 'searchable' => true],
-                'um_role_weight' => ['order' => 2, 'label_name' => 'Weight', 'type' => 'integer', 'null' => true, 'required' => true, 'percent' => 50]
+                'um_role_icon' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Icon', 'domain' => 'icon', 'null' => true, 'percent' => 50], // , 'method' => 'select', 'options_model' => '\Numbers\Frontend\HTML\FontAwesome\Model\Icons::options', 'searchable' => true
+                'um_role_weight' => ['order' => 2, 'label_name' => 'Weight', 'type' => 'integer', 'null' => true, 'required' => true, 'percent' => 25],
+                'um_role_sm_secclearlevel_id' => ['order' => 3, 'label_name' => 'Clearance Level', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Backend\System\Modules\Model\Security\ClearanceLevels', 'options_options' => ['i18n' => 'skip_sorting']],
             ],
             'um_role_department_id' => [
                 'um_role_department_id' => ['order' => 1, 'row_order' => 300, 'label_name' => 'Department', 'domain' => 'department_id', 'null' => true, 'percent' => 100, 'method' => 'select', 'options_model' => '\Numbers\Users\Organizations\Model\Departments::optionsActive', 'searchable' => true],
@@ -446,6 +471,28 @@ class Roles extends Base
                 'um_rolpolgrp_sm_polgroup_tenant_id' => ['label_name' => 'Policy Group Tenant #', 'domain' => 'tenant_id', 'null' => true, 'method' => 'hidden'],
             ]
         ],
+        'model_prefixes_container' => [
+            'row1' => [
+                'um_rolmpr_prefixes' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Prefixes', 'domain' => 'prefixes', 'null' => true, 'required' => true, 'percent' => 95, 'method' => 'textarea', 'rows' => 5],
+                'um_rolmpr_inactive' => ['order' => 2, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
+            ],
+            self::HIDDEN => [
+                'um_rolmpr_id' => ['label_name' => 'Detail #', 'domain' => 'detail_id', 'null' => true, 'method' => 'hidden'],
+            ]
+        ],
+        'model_separator' => [
+            'model_separator' => [
+                self::SEPARATOR_HORIZONTAL => ['order' => 100, 'row_order' => 100, 'label_name' => 'Module IDs', 'icon' => 'fa-solid fa-dice-d6', 'percent' => 100],
+            ]
+        ],
+        'model_module_ids_container' => [
+            'row1' => [
+                'um_rolmdl_module_code' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Module Code', 'domain' => 'module_code', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Backend\System\Modules\Model\Modules', 'onchange' => 'this.form.submit();'],
+                'um_rolmdl_module_id' => ['order' => 2, 'label_name' => 'Module #', 'domain' => 'module_id', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Tenants\Tenants\Model\Modules', 'options_depends' => ['tm_module_module_code' => 'um_rolmdl_module_code'], 'onchange' => 'this.form.submit();'],
+                'um_rolmdl_model_id' => ['order' => 3, 'label_name' => 'Model #', 'domain' => 'model_id', 'null' => true, 'required' => true, 'percent' => 45, 'method' => 'select', 'options_model' => '\Numbers\Backend\Db\Common\Model\Models', 'options_depends' => ['sm_model_module_code' => 'um_rolmdl_module_code'], 'onchange' => 'this.form.submit();'],
+                'um_rolmdl_inactive' => ['order' => 4, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
+            ]
+        ],
         'buttons' => [
             self::BUTTONS => self::BUTTONS_DATA_GROUP
         ]
@@ -567,6 +614,18 @@ class Roles extends Base
                 'pk' => ['um_rolextprmmod_tenant_id', 'um_rolextprmmod_role_id', 'um_rolextprmmod_um_extmdids_id', 'um_rolextprmmod_um_extactn_id'],
                 'type' => '1M',
                 'map' => ['um_role_tenant_id' => 'um_rolextprmmod_tenant_id', 'um_role_id' => 'um_rolextprmmod_role_id'],
+            ],
+            '\Numbers\Users\Users\Model\Role\Model\Prefixes' => [
+                'name' => 'UM Role Model Prefixes',
+                'pk' => ['um_rolmpr_tenant_id', 'um_rolmpr_role_id', 'um_rolmpr_id'],
+                'type' => '1M',
+                'map' => ['um_role_tenant_id' => 'um_rolmpr_tenant_id', 'um_role_id' => 'um_rolmpr_role_id'],
+            ],
+            '\Numbers\Users\Users\Model\Role\Model\ModuleIDs' => [
+                'name' => 'UM Role Model Module IDs',
+                'pk' => ['um_rolmdl_tenant_id', 'um_rolmdl_role_id', 'um_rolmdl_module_code', 'um_rolmdl_module_id', 'um_rolmdl_model_id'],
+                'type' => '1M',
+                'map' => ['um_role_tenant_id' => 'um_rolmdl_tenant_id', 'um_role_id' => 'um_rolmdl_role_id'],
             ],
         ]
     ];

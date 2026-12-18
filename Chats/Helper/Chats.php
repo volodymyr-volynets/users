@@ -50,6 +50,8 @@ class Chats
         $collection_result = $model->collection()->merge([
             'c5_chat_tenant_id' => \Tenant::id(),
             'c5_chat_uuid' => $c5_chat_uuid,
+            'c5_chat_name' => $options['c5_chat_name'] ?? null,
+            'c5_chat_external_id' => $options['c5_chat_external_id'] ?? null,
             'c5_chat_language_code' => $options['c5_chat_language_code'] ?? 'eng',
             'c5_chat_user_count' => $c5_chat_user_count,
             'c5_chat_session_count' => $c5_chat_session_count,
@@ -201,6 +203,8 @@ class Chats
             'c5_chatmessage_form_status_id' => $options['c5_chatmessage_form_status_id'] ?? null,
             'c5_chatmessage_form_result_json' => $options['c5_chatmessage_form_result_json'] ?? null,
             'c5_chatmessage_parent_c5_chatmessage_id' => $options['c5_chatmessage_parent_c5_chatmessage_id'] ?? null,
+            // bearer token
+            'bearer_token' => $options['bearer_token'] ?? null,
         ], $thread_addition));
         if (!$new_message_result['success']) {
             $result['error'] = array_merge($result['error'], $new_message_result['error']);
@@ -295,6 +299,8 @@ class Chats
             // signature and terms
             'c5_chatmessage_um_usrsign_id' => $personalization['um_usrsign_id'] ?? null,
             'c5_chatmessage_um_usrterm_id' => $personalization['um_usrterm_id'] ?? null,
+            // bearer token
+            'bearer_token' => $options['bearer_token'] ?? null,
         ], $thread_addition));
         if (!$new_message_result['success']) {
             $result['error'] = array_merge($result['error'], $new_message_result['error']);
@@ -357,7 +363,7 @@ class Chats
                         'COUNT(*)'
                     ])
                     ->whereMultiple('AND', [
-                        'c.c5_chatmessage_tenant_id' => \Tenant::id(),
+                        'c.c5_chatmessage_tenant_id' => $options['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                         'c.c5_chatmessage_c5_chat_id' => $options['c5_chatmessage_c5_chat_id']
                     ])
                     ->where('AND', ['a.c5_chatuser_um_user_id', '=', 'c.c5_chatmessage_um_user_id', true])
@@ -365,7 +371,7 @@ class Chats
                 . ')',
             ])
             ->whereMultiple('AND', [
-                'c5_chatuser_tenant_id' => \Tenant::id(),
+                'c5_chatuser_tenant_id' => $options['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                 'c5_chatuser_c5_chat_id' => $options['c5_chatmessage_c5_chat_id'],
             ])
             ->query(['c5_chatuser_um_user_id']);
@@ -380,7 +386,7 @@ class Chats
                     'c5_chatuser_unread_count' => $v['c5_chatuser_unread_count'],
                 ])
                 ->whereMultiple('AND', [
-                    'c5_chatuser_tenant_id' => \Tenant::id(),
+                    'c5_chatuser_tenant_id' => $options['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'c5_chatuser_c5_chat_id' => $options['c5_chatmessage_c5_chat_id'],
                     'c5_chatuser_um_user_id' => $v['c5_chatuser_um_user_id'],
                 ])
@@ -391,6 +397,7 @@ class Chats
             // create an alert
             if ($v['c5_chatuser_unread_count'] > 0) {
                 $alerts_result = UserAlerts::create([
+                    'um_usralert_tenant_id' => $options['c5_chatmessage_tenant_id'] ?? \Tenant::id(),
                     'um_usralert_um_user_id' => $v['c5_chatuser_um_user_id'],
                     'um_usralert_um_usralrttype_code' => 'CHAT_MESSAGE',
                     'um_usralert_record_id' => $options['c5_chatmessage_c5_chat_id'],

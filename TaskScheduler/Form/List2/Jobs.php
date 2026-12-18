@@ -61,8 +61,9 @@ class Jobs extends List2
         self::LIST_BUTTONS => self::LIST_BUTTONS_DATA,
         self::LIST_CONTAINER => [
             'row1' => [
-                'ts_job_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Job #', 'domain' => 'group_id_sequence', 'percent' => 15, 'url_edit' => true],
-                'ts_job_name' => ['order' => 2, 'label_name' => 'Name', 'domain' => 'name', 'percent' => 80],
+                'ts_job_id' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Job #', 'domain' => 'group_id', 'percent' => 15, 'url_edit' => true],
+                'ts_job_name' => ['order' => 2, 'label_name' => 'Name', 'domain' => 'name', 'percent' => 40],
+                'ts_job_cron' => ['order' => 3, 'label_name' => 'Cron', 'domain' => 'name', 'percent' => 40, 'custom_renderer' => 'self::renderCronExpression'],
                 'ts_job_inactive' => ['order' => 4, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
             ],
             'row2' => [
@@ -86,4 +87,14 @@ class Jobs extends List2
         'ts_job_id' => ['name' => 'Job #'],
         'ts_job_name' => ['name' => 'Name']
     ];
+
+    public function renderCronExpression(& $form, & $options, & $value, & $neighbouring_values)
+    {
+        $temp = [];
+        foreach (['minute', 'hour', 'day_of_month', 'month', 'day_of_week', 'year'] as $part) {
+            $part_value = trim((string) ($neighbouring_values['ts_job_cron_' . $part] ?? ''));
+            $temp[] = $part_value !== '' ? $part_value : '*';
+        }
+        return implode(' ', $temp);
+    }
 }
