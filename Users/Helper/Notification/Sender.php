@@ -137,7 +137,7 @@ class Sender
         }
         if (!empty(self::$cached_notifications[$notification_code]['sm_notification_email_model_code'])) {
             $form = \Factory::model(self::$cached_notifications[$notification_code]['sm_notification_email_model_code'], false, [$options['form']]);
-            $template = Ob::require(\Application::get(['application', 'path_full']) . 'Layout' . DIRECTORY_SEPARATOR . \Application::get('application.layout.email') . '.html');
+            $template = Ob::require(\Layout::getEmailPathSettings());
             $body = str_replace([
                 '<!-- [numbers: document title] -->',
                 '<!-- [numbers: document body] -->'
@@ -562,10 +562,17 @@ class Sender
                     ],
                     'single_row' => true,
                 ]);
-                $result[$email . '-' . $user->um_user_id ?? 0] = [
-                    'um_user_id' => $user->um_user_id ?? 0,
-                    'um_user_email' => $email,
-                ];
+                if ($user && isset($user->um_user_id)) {
+                    $result[$email . '-' . $user->um_user_id] = [
+                        'um_user_id' => $user->um_user_id,
+                        'um_user_email' => $email,
+                    ];
+                } else {
+                    $result[$email . '-' . 0] = [
+                        'um_user_id' => 0,
+                        'um_user_email' => $email,
+                    ];
+                }
             }
         }
         return $result;

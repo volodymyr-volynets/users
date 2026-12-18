@@ -18,12 +18,15 @@ class Tenant extends Import
     public $data = [
         'roles' => [
             'options' => [
-                'pk' => ['um_role_code'],
+                'pk' => ['um_role_tenant_id', 'um_role_id'],
                 'model' => '\Numbers\Users\Users\Model\Roles',
-                'method' => 'save_insert_new'
+                'method' => 'save_insert_new',
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
+                    'um_role_tenant_id' => null,
+                    'um_role_id' => '::id::SA',
                     'um_role_code' => 'SA',
                     'um_role_type_id' => 20,
                     'um_role_name' => 'Super Administrator',
@@ -59,32 +62,38 @@ class Tenant extends Import
         ],
         'titles' => [
             'options' => [
-                'pk' => ['um_usrtitle_name'],
+                'pk' => ['um_usrtitle_tenant_id', 'um_usrtitle_name'],
                 'model' => '\Numbers\Users\Users\Model\User\Titles',
-                'method' => 'save_insert_new'
+                'method' => 'save_insert_new',
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
+                    'um_usrtitle_tenant_id' => null,
                     'um_usrtitle_name' => 'Mr.',
                     'um_usrtitle_order' => 1000,
                     'um_usrtitle_inactive' => 0
                 ],
                 [
+                    'um_usrtitle_tenant_id' => null,
                     'um_usrtitle_name' => 'Ms.',
                     'um_usrtitle_order' => 1100,
                     'um_usrtitle_inactive' => 0
                 ],
                 [
+                    'um_usrtitle_tenant_id' => null,
                     'um_usrtitle_name' => 'Mrs.',
                     'um_usrtitle_order' => 1200,
                     'um_usrtitle_inactive' => 0
                 ],
                 [
+                    'um_usrtitle_tenant_id' => null,
                     'um_usrtitle_name' => 'Miss',
                     'um_usrtitle_order' => 1300,
                     'um_usrtitle_inactive' => 0
                 ],
                 [
+                    'um_usrtitle_tenant_id' => null,
                     'um_usrtitle_name' => 'Dr.',
                     'um_usrtitle_order' => 1500,
                     'um_usrtitle_inactive' => 0
@@ -93,60 +102,70 @@ class Tenant extends Import
         ],
         'organization_types' => [
             'options' => [
-                'pk' => ['on_orgtype_code'],
+                'pk' => ['on_orgtype_tenant_id', 'on_orgtype_code'],
                 'model' => '\Numbers\Users\Organizations\Model\Organization\Types',
-                'method' => 'save_insert_new'
+                'method' => 'save_insert_new',
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'FORPROFIT',
                     'on_orgtype_name' => 'For-Profit',
                     'on_orgtype_parent_type_code' => null,
                     'on_orgtype_inactive' => 0
                 ],
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'NONPROFIT',
                     'on_orgtype_name' => 'Nonprofit',
                     'on_orgtype_parent_type_code' => null,
                     'on_orgtype_inactive' => 0
                 ],
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'SOLEPROP',
                     'on_orgtype_name' => 'Sole Proprietorship',
                     'on_orgtype_parent_type_code' => 'FORPROFIT',
                     'on_orgtype_inactive' => 0
                 ],
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'PARTNERSHIP',
                     'on_orgtype_name' => 'Partnership',
                     'on_orgtype_parent_type_code' => 'FORPROFIT',
                     'on_orgtype_inactive' => 0
                 ],
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'CORPORATION',
                     'on_orgtype_name' => 'Corporation',
                     'on_orgtype_parent_type_code' => 'FORPROFIT',
                     'on_orgtype_inactive' => 0
                 ],
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'PUBCHARITY',
                     'on_orgtype_name' => 'Public Charity',
                     'on_orgtype_parent_type_code' => 'NONPROFIT',
                     'on_orgtype_inactive' => 0
                 ],
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'FOUNDATION',
                     'on_orgtype_name' => 'Foundation',
                     'on_orgtype_parent_type_code' => 'NONPROFIT',
                     'on_orgtype_inactive' => 0
                 ],
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'SOCIALADVOCACY',
                     'on_orgtype_name' => 'Social Advocacy',
                     'on_orgtype_parent_type_code' => 'NONPROFIT',
                     'on_orgtype_inactive' => 0
                 ],
                 [
+                    'on_orgtype_tenant_id' => null,
                     'on_orgtype_code' => 'PROFANDTRADE',
                     'on_orgtype_name' => 'Professional and Trade',
                     'on_orgtype_parent_type_code' => 'NONPROFIT',

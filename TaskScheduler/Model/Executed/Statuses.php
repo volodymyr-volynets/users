@@ -27,6 +27,7 @@ class Statuses extends Data
     public $data = [
         10 => ['ts_executedjobstatus_name' => 'New'],
         20 => ['ts_executedjobstatus_name' => 'In Progress'],
-        30 => ['ts_executedjobstatus_name' => 'Completed']
+        30 => ['ts_executedjobstatus_name' => 'Completed'],
+        40 => ['ts_executedjobstatus_name' => 'Failed']
     ];
 }

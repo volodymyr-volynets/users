@@ -50,7 +50,6 @@ class ImportMenus extends Import
     'sm_resource_menu_url' => '/register',
     'sm_resource_menu_options_generator' => null,
     'sm_resource_menu_order' => -31999,
-    'sm_resource_inactive' => 0,
   ),
   1 =>
   array(
@@ -79,7 +78,6 @@ class ImportMenus extends Import
     'sm_resource_menu_url' => '/register2',
     'sm_resource_menu_options_generator' => null,
     'sm_resource_menu_order' => -31999,
-    'sm_resource_inactive' => 0,
   ),
 )
         ],

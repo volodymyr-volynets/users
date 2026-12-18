@@ -16,6 +16,7 @@ use Object\Controller\Authorized;
 use Numbers\Users\Users\Form\Account\Signatures;
 use Numbers\Users\Users\Form\Account\Personalization;
 use Numbers\Users\Users\Form\Account\Terms;
+use Numbers\Users\Users\Form\Account\MFA;
 
 class Profile extends Authorized
 {
@@ -28,6 +29,10 @@ class Profile extends Authorized
         $change_password = \HTML::segment([
             'type' => 'primary',
             'value' => \HTML::a(['value' => \HTML::icon(['type' => 'fa-solid fa-asterisk']) . ' ' . loc('NF.Form.ChangePassword', 'Change Password'), 'href' => '/Default/Numbers/Users/Users/Controller/Account/Profile/_ChangePassword'])
+        ]);
+        $mfa = \HTML::segment([
+            'type' => 'primary',
+            'value' => \HTML::a(['value' => \HTML::icon(['type' => 'fa-regular fa-eye']) . ' ' . loc('NF.Form.MFA', 'MFA'), 'href' => '/Default/Numbers/Users/Users/Controller/Account/Profile/_MFA'])
         ]);
         $edit_signatures = \HTML::segment([
             'type' => 'primary',
@@ -53,6 +58,12 @@ class Profile extends Authorized
                         ],
                         'ChangePassword' => [
                             'value' => $change_password,
+                            'options' => [
+                                'percent' => 30,
+                            ]
+                        ],
+                        'MFA' => [
+                            'value' => $mfa,
                             'options' => [
                                 'percent' => 30,
                             ]
@@ -132,6 +143,14 @@ class Profile extends Authorized
     public function actionChangePassword()
     {
         $form = new ChangePassword([
+            'input' => \Request::input(),
+            'no_ajax_form_reload' => true
+        ]);
+        echo $form->render();
+    }
+    public function actionMFA()
+    {
+        $form = new MFA([
             'input' => \Request::input(),
             'no_ajax_form_reload' => true
         ]);

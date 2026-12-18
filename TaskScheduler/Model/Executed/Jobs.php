@@ -28,7 +28,7 @@ class Jobs extends Table
     public $columns = [
         'ts_execjb_tenant_id' => ['name' => 'Tenant #', 'domain' => 'tenant_id'],
         'ts_execjb_id' => ['name' => 'Executed Job #', 'domain' => 'big_id_sequence'],
-        'ts_execjb_job_id' => ['name' => 'Job #', 'domain' => 'group_id'],
+        'ts_execjb_job_id' => ['name' => 'Job #', 'domain' => 'group_id', 'null' => true],
         'ts_execjb_status' => ['name' => 'Status', 'domain' => 'type_id', 'options_model' => '\Numbers\Users\TaskScheduler\Model\Executed\Statuses'],
         'ts_execjb_daemon_code' => ['name' => 'Daemon Code', 'domain' => 'type_code'],
         'ts_execjb_task_code' => ['name' => 'Task Code', 'domain' => 'group_code'],
@@ -38,6 +38,7 @@ class Jobs extends Table
         'ts_execjb_cron_expression' => ['name' => 'Cron (Minutes)', 'domain' => 'code'],
         'ts_execjb_timezone_code' => ['name' => 'Timezone', 'domain' => 'timezone_code', 'null' => true],
         'ts_execjb_parameters' => ['name' => 'Parameters', 'type' => 'json', 'null' => true],
+        'ts_execjb_result' => ['name' => 'Result', 'type' => 'json', 'null' => true],
         'ts_execjb_module_id' => ['name' => 'Module #', 'domain' => 'module_id', 'null' => true],
         'ts_execjb_inactive' => ['name' => 'Inactive', 'type' => 'boolean']
     ];

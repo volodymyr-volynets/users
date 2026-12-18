@@ -14,5 +14,6 @@
     "Miscellaneous": "Miscellaneous",
     "Operations": "Operations",
     "SystemManagement": "System Management",
-    "UseThisCommandToEraseOldFiles": "Use this command to erase old files."
+    "UseThisCommandToEraseOldFiles": "Use this command to erase old files.",
+    "UseThisCommandToEraseOldFilesDot": "Use this command to erase old files."
 }

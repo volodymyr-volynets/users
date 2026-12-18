@@ -60,6 +60,7 @@ class Controllers extends DataSource
             'acl_public' => 'a.sm_resource_acl_public',
             'acl_authorized' => 'a.sm_resource_acl_authorized',
             'acl_permission' => 'a.sm_resource_acl_permission',
+            'clearance_level' => 'a.sm_resource_sm_secclearlevel_id',
             'missing_features' => 'COALESCE(d.missing_features, 0)',
             'template' => 'a.sm_resource_template_name',
             'api_methods' => 'f.api_methods',

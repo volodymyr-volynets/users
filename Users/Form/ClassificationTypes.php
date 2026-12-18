@@ -51,4 +51,9 @@ class ClassificationTypes extends Base
         'name' => 'UM Classification Types',
         'model' => '\Numbers\Users\Users\Model\Classification\Types'
     ];
+
+    public function validate(\Object\Form\Base $form)
+    {
+        $form->validateQuickRequired('um_classtype_code');
+    }
 }

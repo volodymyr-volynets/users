@@ -42,6 +42,7 @@ import {
 	WordCount
 } from '/node_modules/ckeditor5';
 import { useMultiRootEditor } from '/node_modules/@ckeditor/ckeditor5-react';
+//import ClassicEditor from '/node_modules/@ckeditor/ckeditor5-build-classic';
 import '/node_modules/ckeditor5/dist/ckeditor5.css';
 import '/src/Numbers/custom.css'; // as second
 import { SocketInstance } from '/src/Numbers/SocketIO.js';

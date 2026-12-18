@@ -32,6 +32,7 @@ class BearerToken extends Middleware
         $result = [
             'success' => true,
             'error' => [],
+            'expired' => false,
             'http_status_code' => HTTPConstants::Status200OK,
         ];
         if (!\Application::get('flag.global.__is_api')) {
@@ -56,20 +57,51 @@ class BearerToken extends Middleware
                 return [
                     'success' => false,
                     'error' => [loc('NF.Message.Unauthorized', 'Unauthorized!')],
+                    'expired' => false,
                     'http_status_code' => HTTPConstants::Status401Unauthorized,
                 ];
             }
             // for events we do not have sessions and simply accept tokens
             $crypt = new \Crypt();
-            $bearer_decoded = $crypt->bearerAuthorizationTokenDecode($token);
-            if (!empty($bearer_decoded['valid']) && $bearer_decoded['type'] == 'EVT') {
-                return $result;
+            if ($crypt->bearerAuthorizationTokenValidate($token)) {
+                $bearer_decoded = $crypt->bearerAuthorizationTokenDecode($token);
+                if (!empty($bearer_decoded['valid'])) {
+                    return $result;
+                }
+            }
+            // signed JWT tokens
+            if (\Application::get('crypt.jwt')) {
+                $crypt_jwt = new \Crypt('jwt');
+                $decoded = $crypt_jwt->jwtDecodeStandalone($token);
+                if ($decoded['success']) {
+                    // if wrong audience
+                    if (!in_array('auth', $decoded['data']['aud'] ?? [])) {
+                        return [
+                            'success' => false,
+                            'error' => [loc('NF.Messages.UnknownAudience', 'Unknown audience!')],
+                            'expired' => $decoded['expired'],
+                            'http_status_code' => HTTPConstants::Status401Unauthorized,
+                        ];
+                    }
+                    // handle session
+                    \Session::startWith($decoded['data']['sid']);
+                    // return if we are here
+                    return $result;
+                } else {
+                    return [
+                        'success' => false,
+                        'error' => [loc(Error::ROUTE_BEARER_TOKEN_EXPIRED)],
+                        'expired' => $decoded['expired'],
+                        'http_status_code' => HTTPConstants::Status401Unauthorized,
+                    ];
+                }
             }
             // for APIs with permissions we must have bearer token
             if (empty($_SESSION['numbers']['__bearer_token']) || $_SESSION['numbers']['__bearer_token'] !== $token) {
                 return [
                     'success' => false,
                     'error' => [loc(Error::ROUTE_BEARER_TOKEN_EXPIRED)],
+                    // todo 'expired' => true,
                     'http_status_code' => HTTPConstants::Status401Unauthorized,
                 ];
             }

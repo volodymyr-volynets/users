@@ -21,7 +21,8 @@ class Tools extends Import
                 'pk' => ['ai_group_tenant_id', 'ai_group_code'],
                 'model' => '\Numbers\AI\SDK\Model\Groups',
                 'method' => 'save',
-                'submodule_exists' => ['Numbers.AI.SDK']
+                'submodule_exists' => ['Numbers.AI.SDK'],
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
@@ -38,7 +39,8 @@ class Tools extends Import
                 'pk' => ['ai_tool_tenant_id', 'ai_tool_code'],
                 'model' => '\Numbers\AI\SDK\Model\Collection\Tools',
                 'method' => 'save',
-                'submodule_exists' => ['Numbers.AI.SDK']
+                'submodule_exists' => ['Numbers.AI.SDK'],
+                'tenants_mode' => 'everyone',
             ],
             'data' => [
                 [
@@ -93,6 +95,24 @@ TEXT,
                             'ai_tolgrp_inactive' => 0,
                         ]
                     ]
+                ],
+            ]
+        ],
+        'agent_groups' => [
+            'options' => [
+                'pk' => ['ai_agntgrp_tenant_id', 'ai_agntgrp_ai_agent_code', 'ai_agntgrp_ai_group_code'],
+                'model' => '\Numbers\AI\SDK\Model\Agent\Groups',
+                'method' => 'save',
+                'submodule_exists' => ['Numbers.AI.SDK'],
+                'tenants_mode' => 'everyone',
+            ],
+            'data' => [
+                [
+                    'ai_agntgrp_tenant_id' => null,
+                    'ai_agntgrp_ai_agent_code' => 'AI::TEXT',
+                    'ai_agntgrp_ai_group_code' => 'UM::DEFAULT_GROUP',
+                    'ai_agntgrp_import_tools' => 1,
+                    'ai_agntgrp_inactive' => 0,
                 ],
             ]
         ],

@@ -36,8 +36,11 @@ class ChatPageStandalone extends Controller
     #[\View(array('type' => 'react', 'component' => 'ChatPageStandalone', 'root' => 'numbers_controller_and_view', 'path' => '/Numbers/Users/Chats/View/ChatPageStandalone.template.react.tsx'))]
     public function actionChat()
     {
-        \Layout::$title_override = \I18n::textToLoc('NF.System', 'C/5 Chat', [
-            'translate' => true,
+        \Layout::withHead([
+            'title' => \I18n::textToLoc('NF.System', 'C/5 Chat', [
+                'translate' => true,
+            ]),
+            'description' => 'Standalone chat with AI capabilities.',
         ]);
         $input = \Request::input();
         // if its a sub-form

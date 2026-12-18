@@ -41,9 +41,9 @@ class System extends Import
                     'sm_resource_group7_name' => null,
                     'sm_resource_group8_name' => null,
                     'sm_resource_group9_name' => null,
-                    'sm_resource_acl_public' => 1,
+                    'sm_resource_acl_public' => 0,
                     'sm_resource_acl_authorized' => 1,
-                    'sm_resource_acl_permission' => 1,
+                    'sm_resource_acl_permission' => 0,
                     'sm_resource_menu_acl_resource_id' => null,
                     'sm_resource_menu_acl_method_code' => null,
                     'sm_resource_menu_acl_action_id' => null,
@@ -84,6 +84,61 @@ class System extends Import
                             'sm_rsrcmp_inactive' => 0
                         ]
                         */
+                    ]
+                ],
+                [
+                    'sm_resource_id' => '::id::\Numbers\Users\Chats\Controller\Task\PostponedChatReplies',
+                    'sm_resource_code' => '\Numbers\Users\Chats\Controller\Task\PostponedChatReplies',
+                    'sm_resource_type' => 100,
+                    'sm_resource_classification' => 'Tasks',
+                    'sm_resource_name' => 'C/5 Postponed Chat Replies (Task)',
+                    'sm_resource_description' => null,
+                    'sm_resource_icon' => 'fa-regular fa-sun',
+                    'sm_resource_module_code' => 'C5',
+                    'sm_resource_group1_name' => 'Chats',
+                    'sm_resource_group2_name' => 'Tasks',
+                    'sm_resource_group3_name' => null,
+                    'sm_resource_group4_name' => null,
+                    'sm_resource_group5_name' => null,
+                    'sm_resource_group6_name' => null,
+                    'sm_resource_group7_name' => null,
+                    'sm_resource_group8_name' => null,
+                    'sm_resource_group9_name' => null,
+                    'sm_resource_acl_public' => 0,
+                    'sm_resource_acl_authorized' => 1,
+                    'sm_resource_acl_permission' => 1,
+                    'sm_resource_menu_acl_resource_id' => null,
+                    'sm_resource_menu_acl_method_code' => null,
+                    'sm_resource_menu_acl_action_id' => null,
+                    'sm_resource_menu_url' => null,
+                    'sm_resource_menu_options_generator' => null,
+                    'sm_resource_inactive' => 0,
+                    '\Numbers\Backend\System\Modules\Model\Resource\Features' => [
+                        [
+                            'sm_rsrcftr_feature_code' => 'C5::CHATS',
+                            'sm_rsrcftr_inactive' => 0
+                        ],
+                        [
+                            'sm_rsrcftr_feature_code' => 'TS::TASK_SCHEDULER',
+                            'sm_rsrcftr_inactive' => 0
+                        ]
+                    ],
+                    '\Numbers\Backend\System\Modules\Model\Resource\Map' => [
+                        [
+                            'sm_rsrcmp_method_code' => 'AllActions',
+                            'sm_rsrcmp_action_id' => '::id::All_Actions',
+                            'sm_rsrcmp_inactive' => 0
+                        ],
+                        [
+                            'sm_rsrcmp_method_code' => 'Edit',
+                            'sm_rsrcmp_action_id' => '::id::Record_View',
+                            'sm_rsrcmp_inactive' => 0
+                        ],
+                        [
+                            'sm_rsrcmp_method_code' => 'Edit',
+                            'sm_rsrcmp_action_id' => '::id::Record_Edit',
+                            'sm_rsrcmp_inactive' => 0
+                        ],
                     ]
                 ],
             ]
@@ -205,7 +260,7 @@ class System extends Import
                     'sm_resource_group7_name' => null,
                     'sm_resource_group8_name' => null,
                     'sm_resource_group9_name' => null,
-                    'sm_resource_acl_public' => 1,
+                    'sm_resource_acl_public' => 0,
                     'sm_resource_acl_authorized' => 1,
                     'sm_resource_acl_permission' => 0,
                     'sm_resource_menu_acl_resource_id' => null,
@@ -242,6 +297,60 @@ class System extends Import
                     'sm_resource_menu_url' => '/Numbers/Users/Users/Controller/Account/Profile/_EditPersonalization',
                     'sm_resource_menu_options_generator' => null,
                     'sm_resource_menu_order' => -32000,
+                    'sm_resource_inactive' => 0
+                ],
+                [
+                    'sm_resource_id' => '::id::\Menu\Chat\Settings\Tasks',
+                    'sm_resource_code' => '\Menu\Chat\Settings\Tasks',
+                    'sm_resource_type' => 299,
+                    'sm_resource_name' => 'Tasks',
+                    'sm_resource_description' => null,
+                    'sm_resource_icon' => 'fa-regular fa-sun',
+                    'sm_resource_module_code' => 'C5',
+                    'sm_resource_group1_name' => 'Chats',
+                    'sm_resource_group2_name' => null,
+                    'sm_resource_group3_name' => null,
+                    'sm_resource_group4_name' => null,
+                    'sm_resource_group5_name' => null,
+                    'sm_resource_group6_name' => null,
+                    'sm_resource_group7_name' => null,
+                    'sm_resource_group8_name' => null,
+                    'sm_resource_group9_name' => null,
+                    'sm_resource_acl_public' => 0,
+                    'sm_resource_acl_authorized' => 0,
+                    'sm_resource_acl_permission' => 0,
+                    'sm_resource_menu_acl_resource_id' => null,
+                    'sm_resource_menu_acl_method_code' => null,
+                    'sm_resource_menu_acl_action_id' => null,
+                    'sm_resource_menu_url' => null,
+                    'sm_resource_menu_options_generator' => null,
+                    'sm_resource_inactive' => 0
+                ],
+                [
+                    'sm_resource_id' => '::id::\Menu\Numbers\Users\Chats\Controller\Task\PostponedChatReplies',
+                    'sm_resource_code' => '\Menu\Numbers\Users\Chats\Controller\Task\PostponedChatReplies',
+                    'sm_resource_type' => 200,
+                    'sm_resource_name' => 'Postponed Chat Replies',
+                    'sm_resource_description' => null,
+                    'sm_resource_icon' => 'fa-regular fa-sun',
+                    'sm_resource_module_code' => 'C5',
+                    'sm_resource_group1_name' => 'Chats',
+                    'sm_resource_group2_name' => 'Tasks',
+                    'sm_resource_group3_name' => null,
+                    'sm_resource_group4_name' => null,
+                    'sm_resource_group5_name' => null,
+                    'sm_resource_group6_name' => null,
+                    'sm_resource_group7_name' => null,
+                    'sm_resource_group8_name' => null,
+                    'sm_resource_group9_name' => null,
+                    'sm_resource_acl_public' => 0,
+                    'sm_resource_acl_authorized' => 0,
+                    'sm_resource_acl_permission' => 1,
+                    'sm_resource_menu_acl_resource_id' => '::id::\Numbers\Users\Chats\Controller\Task\PostponedChatReplies',
+                    'sm_resource_menu_acl_method_code' => 'Edit',
+                    'sm_resource_menu_acl_action_id' => '::id::Record_View',
+                    'sm_resource_menu_url' => '/Numbers/Users/Chats/Controller/Task/PostponedChatReplies/_Edit',
+                    'sm_resource_menu_options_generator' => null,
                     'sm_resource_inactive' => 0
                 ],
             ]

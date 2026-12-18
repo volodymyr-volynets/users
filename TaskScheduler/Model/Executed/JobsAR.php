@@ -230,6 +230,23 @@ class JobsAR extends ActiveRecord
     }
 
     /**
+     * Result
+     *
+     *
+     *
+     *
+     *
+     * @var mixed Type: json
+     */
+    public mixed $ts_execjb_result = null {
+        get => $this->ts_execjb_result;
+        set {
+            $this->setFullPkAndFilledColumn('ts_execjb_result', $value);
+            $this->ts_execjb_result = $value;
+        }
+    }
+
+    /**
      * Module #
      *
      *

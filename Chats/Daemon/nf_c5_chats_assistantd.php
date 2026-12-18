@@ -20,6 +20,8 @@ use System\Config;
 use Numbers\AI\SDK\Classes\Agent\PreConfigured;
 use Numbers\AI\SDK\Model\RAG\Types;
 use Numbers\Users\Widgets\Phases\Model\Steps;
+use Numbers\Tenants\Tenants\Helper\Db;
+use Numbers\Tenants\Tenants\Model\GlobalModel\TenantChanges;
 
 // silence deprecated and notices
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);

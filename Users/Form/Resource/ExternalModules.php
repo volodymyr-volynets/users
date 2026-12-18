@@ -64,8 +64,9 @@ class ExternalModules extends Base
         'NF.Error.SlugMustStartWithExternal' => 'Slug must start with "external-" and must continue to have value!',
     ];
 
-    public function validate(& $form)
+    public function validate(\Object\Form\Base & $form)
     {
+        $form->validateQuickRequired('um_extmdl_code');
         if ($form->hasErrors()) {
             return;
         }

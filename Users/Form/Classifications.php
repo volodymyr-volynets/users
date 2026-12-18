@@ -194,6 +194,24 @@ class Classifications extends Base
             'details_pk' => ['um_clscls_parent_um_classification_id'],
             'order' => 35000
         ],
+        // models
+        'model_prefixes_container' => [
+            'type' => 'details',
+            'details_rendering_type' => 'table',
+            'details_new_rows' => 1,
+            'details_key' => '\Numbers\Users\Users\Model\Classification\Model\Prefixes',
+            'details_pk' => ['um_clsmpr_id'],
+            'details_autoincrement' => ['um_clsmpr_id'],
+            'order' => 35000,
+        ],
+        'model_module_ids_container' => [
+            'type' => 'details',
+            'details_rendering_type' => 'table',
+            'details_new_rows' => 1,
+            'details_key' => '\Numbers\Users\Users\Model\Classification\Model\ModuleIDs',
+            'details_pk' => ['um_clsmdl_module_code', 'um_clsmdl_module_id', 'um_clsmdl_model_id'],
+            'order' => 35000,
+        ],
     ];
     public $rows = [
         'tabs' => [
@@ -205,7 +223,8 @@ class Classifications extends Base
             'notifications' => ['order' => 400, 'label_name' => 'Notifications'],
             'features' => ['order' => 450, 'label_name' => 'Features'],
             'flags' => ['order' => 500, 'label_name' => 'Flags'],
-            'policies' => ['order' => 600, 'label_name' => 'Policies'],
+            'models' => ['order' => 600, 'label_name' => 'Models'],
+            'policies' => ['order' => 700, 'label_name' => 'Policies'],
         ]
     ];
     public $elements = [
@@ -218,12 +237,13 @@ class Classifications extends Base
             'um_classification_name' => [
                 'um_classification_name' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Name', 'domain' => 'name', 'percent' => 45, 'required' => true],
                 '__avatar' => ['order' => 2, 'label_name' => 'Avatar', 'type' => 'text', 'percent' => 5, 'custom_renderer' => 'self::renderAvatar'],
-                'um_classification_um_classtype_code' => ['order' => 3, 'label_name' => 'Type', 'domain' => 'group_code', 'null' => true, 'required' => true, 'percent' => 50, 'method' => 'select', 'options_model' => '\Numbers\Users\Users\Model\Classification\Types', 'onchange' => 'this.form.submit();'],
+                'um_classification_um_classtype_code' => ['order' => 3, 'label_name' => 'Type', 'domain' => 'group_code', 'null' => true, 'required' => true, 'percent' => 45, 'method' => 'select', 'options_model' => '\Numbers\Users\Users\Model\Classification\Types', 'onchange' => 'this.form.submit();'],
+                'um_classification_global' => ['order' => 4, 'label_name' => 'Global', 'type' => 'boolean', 'percent' => 5],
             ],
             'um_classification_icon' => [
                 'um_classification_icon' => ['order' => 1, 'row_order' => 300, 'label_name' => 'Icon', 'domain' => 'icon', 'null' => true, 'percent' => 50, 'method' => 'select', 'options_model' => '\Numbers\Frontend\HTML\FontAwesome\Model\Icons::options', 'searchable' => true],
-                'um_classification_weight' => ['order' => 2, 'label_name' => 'Weight', 'type' => 'integer', 'null' => true, 'required' => true, 'percent' => 45],
-                'um_classification_global' => ['order' => 3, 'label_name' => 'Global', 'type' => 'boolean', 'percent' => 5],
+                'um_classification_weight' => ['order' => 2, 'label_name' => 'Weight', 'type' => 'integer', 'null' => true, 'required' => true, 'percent' => 25],
+                'um_classification_sm_secclearlevel_id' => ['order' => 3, 'label_name' => 'Clearance Level', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Backend\System\Modules\Model\Security\ClearanceLevels', 'options_options' => ['i18n' => 'skip_sorting']],
             ]
         ],
         'tabs' => [
@@ -254,6 +274,11 @@ class Classifications extends Base
             ],
             'flags' => [
                 'flags' => ['container' => 'flags_container', 'order' => 100],
+            ],
+            'models' => [
+                'models' => ['container' => 'model_prefixes_container', 'order' => 100],
+                '__model_separator' => ['container' => 'model_separator', 'order' => 200],
+                'module_ids' => ['container' => 'model_module_ids_container', 'order' => 300],
             ],
             'policies' => [
                 'policies' => ['container' => 'policy_container', 'order' => 100],
@@ -427,6 +452,28 @@ class Classifications extends Base
                 'um_clspolgrp_sm_polgroup_tenant_id' => ['label_name' => 'Policy Group Tenant #', 'domain' => 'tenant_id', 'null' => true, 'method' => 'hidden'],
             ]
         ],
+        'model_prefixes_container' => [
+            'row1' => [
+                'um_clsmpr_prefixes' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Prefixes', 'domain' => 'prefixes', 'null' => true, 'required' => true, 'percent' => 95, 'method' => 'textarea', 'rows' => 5],
+                'um_clsmpr_inactive' => ['order' => 2, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
+            ],
+            self::HIDDEN => [
+                'um_clsmpr_id' => ['label_name' => 'Detail #', 'domain' => 'detail_id', 'null' => true, 'method' => 'hidden'],
+            ]
+        ],
+        'model_separator' => [
+            'model_separator' => [
+                self::SEPARATOR_HORIZONTAL => ['order' => 100, 'row_order' => 100, 'label_name' => 'Module IDs', 'icon' => 'fa-solid fa-dice-d6', 'percent' => 100],
+            ]
+        ],
+        'model_module_ids_container' => [
+            'row1' => [
+                'um_clsmdl_module_code' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Module Code', 'domain' => 'module_code', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Backend\System\Modules\Model\Modules', 'onchange' => 'this.form.submit();'],
+                'um_clsmdl_module_id' => ['order' => 2, 'label_name' => 'Module #', 'domain' => 'module_id', 'null' => true, 'required' => true, 'percent' => 25, 'method' => 'select', 'options_model' => '\Numbers\Tenants\Tenants\Model\Modules', 'options_depends' => ['tm_module_module_code' => 'um_clsmdl_module_code'], 'onchange' => 'this.form.submit();'],
+                'um_clsmdl_model_id' => ['order' => 3, 'label_name' => 'Model #', 'domain' => 'model_id', 'null' => true, 'required' => true, 'percent' => 45, 'method' => 'select', 'options_model' => '\Numbers\Backend\Db\Common\Model\Models', 'options_depends' => ['sm_model_module_code' => 'um_clsmdl_module_code'], 'onchange' => 'this.form.submit();'],
+                'um_clsmdl_inactive' => ['order' => 4, 'label_name' => 'Inactive', 'type' => 'boolean', 'percent' => 5]
+            ]
+        ],
         'buttons' => [
             self::BUTTONS => self::BUTTONS_DATA_GROUP
         ]
@@ -548,6 +595,18 @@ class Classifications extends Base
                 'pk' => ['um_clsextprmmod_tenant_id', 'um_clsextprmmod_um_classification_id', 'um_clsextprmmod_um_extmdids_id', 'um_clsextprmmod_um_extactn_id'],
                 'type' => '1M',
                 'map' => ['um_classification_tenant_id' => 'um_clsextprmmod_tenant_id', 'um_classification_id' => 'um_clsextprmmod_um_classification_id'],
+            ],
+            '\Numbers\Users\Users\Model\Classification\Model\Prefixes' => [
+                'name' => 'UM Classification Model Prefixes',
+                'pk' => ['um_clsmpr_tenant_id', 'um_clsmpr_um_classification_id', 'um_clsmpr_id'],
+                'type' => '1M',
+                'map' => ['um_classification_tenant_id' => 'um_clsmpr_tenant_id', 'um_classification_id' => 'um_clsmpr_um_classification_id'],
+            ],
+            '\Numbers\Users\Users\Model\Classification\Model\ModuleIDs' => [
+                'name' => 'UM Classification Model Module IDs',
+                'pk' => ['um_clsmdl_tenant_id', 'um_clsmdl_um_classification_id', 'um_clsmdl_module_code', 'um_clsmdl_module_id', 'um_clsmdl_model_id'],
+                'type' => '1M',
+                'map' => ['um_classification_tenant_id' => 'um_clsmdl_tenant_id', 'um_classification_id' => 'um_clsmdl_um_classification_id'],
             ],
         ]
     ];

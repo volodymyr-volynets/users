@@ -128,6 +128,7 @@ class Step3 extends Base
             }
             $organization_id = $organization_result['new_serials']['on_organization_id'];
             // step 3 import tenant related settings
+            // todo
             $activation_model = new \Numbers\Users\Users\Data\Activation\Tenant();
             $activation_result = $activation_model->process();
             if (!$activation_result['success']) {

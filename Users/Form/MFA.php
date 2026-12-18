@@ -21,9 +21,9 @@ use Numbers\Users\Users\Model\Settings;
 
 class MFA extends Base
 {
-    public $form_link = 'um_login';
+    public $form_link = 'um_mfa';
     public $module_code = 'UM';
-    public $title = 'U/M Login';
+    public $title = 'U/M MFA';
     public $options = [
         //'no_ajax_form_reload' => true
     ];
@@ -50,9 +50,6 @@ class MFA extends Base
         'code_container' => [
             'um_mfatype_code' => [
                 'um_mfatype_code' => ['order' => 1, 'row_order' => 100, 'label_name' => 'Type', 'loc' => 'NF.Form.Type', 'domain' => 'group_code', 'percent' => 100, 'required' => 'c', 'method' => 'select', 'options_model' => '\Numbers\Users\Users\Model\MFA\UserMFAOptions::generateUserOptions', 'options_options' => ['i18n' => 'skip_sorting'], 'onchange' => 'this.form.submit();']
-            ],
-            'qr_code' => [
-                'qr_code' => ['order' => 1, 'row_order' => 200, 'label_name' => '', 'domain' => 'name', 'percent' => 100, 'custom_renderer' => 'self::renderQRCode'],
             ],
             self::WIDE_BUTTONS => [
                 self::BUTTON_SUBMIT_GENERATE => self::BUTTON_SUBMIT_GENERATE_DATA,
@@ -97,7 +94,7 @@ class MFA extends Base
                 } else {
                     $all_options = (new UserMFAOptions())->generateUserOptions();
                     $mfa_code = rand(100000, 999999) . '';
-                    $message = loc('NF.Form.YourVerificationCodeIsCode', 'Your verification code is: {mfa_code}', ['mfa_code' => $mfa_code]);
+                    $message = loc('NF.Form.YourVerificationCodeIsCode', 'Your verification code is: {mfa_code}', ['mfa_code' => '<b>' . $mfa_code . '</b>']);
                     $occasion = loc('NF.Form.VerificationCodeEnclosed', 'Verification code enclosed');
                     $result = Users::collectionStatic()->merge([
                         'um_user_tenant_id' => \Tenant::id(),
@@ -166,46 +163,5 @@ class MFA extends Base
                 }
             }
         }
-    }
-
-    public function renderQRCode(& $form, & $options, & $value, & $neighbouring_values)
-    {
-        if ($form->values['um_mfatype_code'] == 'TOTP_AUTHENTICATOR') {
-            $secret = Users::getSingleStatic([
-                'where' => [
-                    'um_user_tenant_id' => \Tenant::id(),
-                    'um_user_id' => \User::id(),
-                ],
-                'columns' => ['um_user_totp_encrypted']
-            ])['um_user_totp_encrypted'];
-            $new_secret = false;
-            if (empty($secret)) {
-                $crypt1 = new \Crypt('default');
-                $secret = $crypt1->passwordStringGenerate(16);
-                $secret_encrypted = $crypt1->encrypt($secret, null, true);
-                $result = Users::collectionStatic()->merge([
-                    'um_user_tenant_id' => \Tenant::id(),
-                    'um_user_id' => \User::id(),
-                    'um_user_totp_encrypted' => $secret_encrypted,
-                ], [
-                    'skip_optimistic_lock' => true,
-                ]);
-                if ($result['success']) {
-                    $secret_encrypted = \User::set('um_user_totp_encrypted', $secret_encrypted);
-                    $new_secret = true;
-                } else {
-                    $form->error(DANGER, $result['error'], 'um_mfatype_code');
-                    return;
-                }
-            }
-            // for new secrets we generate QR code
-            if ($new_secret) {
-                $settings = Settings::getSingleStatic();
-                $crypt2 = new \Crypt('totp');
-                $url = $crypt2->totpSetSettings($secret, 6, 30)->totpGetDeepLinkUrl(\User::get('email'), $settings['um_setting_totp_issuer'] ?? 'NumbersSoft Inc');
-                return '<div><h3>' . loc('NF.Form.ScanWithTheApp', 'Scan with the app!') . '</h3>' . QRCode::renderQRCode($url) . '<hr/></div>';
-            }
-        }
-        return '';
     }
 }

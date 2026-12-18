@@ -78,5 +78,7 @@ class Other
         'NF.Form.Terms2' => 'Terms',
         'NF.Form.Personalization' => 'Personalization',
         'NF.Form.Upload' => 'Upload',
+        'NF.Message.CouldNotSignInUser' => 'Could not sign in user!',
+        'NF.Form.MFA' => 'MFA',
     ];
 }

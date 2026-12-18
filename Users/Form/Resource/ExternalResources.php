@@ -94,7 +94,9 @@ class ExternalResources extends Base
             'um_extresrc_acl_public' => [
                 'um_extresrc_acl_public' => ['order' => 1, 'row_order' => 700, 'label_name' => 'Acl Public', 'type' => 'boolean', 'percent' => 15],
                 'um_extresrc_acl_authorized' => ['order' => 2, 'label_name' => 'Acl Authorized', 'type' => 'boolean', 'percent' => 15],
-                'um_extresrc_acl_permission' => ['order' => 3, 'label_name' => 'Acl Permission', 'type' => 'boolean', 'percent' => 15],
+                'um_extresrc_acl_permission' => ['order' => 3, 'label_name' => 'Acl Permission', 'type' => 'boolean', 'percent' => 20],
+                // clearance level
+                'um_extresrc_sm_secclearlevel_id' => ['order' => 4, 'label_name' => 'Clearance Level', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null, 'percent' => 50, 'method' => 'select', 'options_model' => '\Numbers\Backend\System\Modules\Model\Security\ClearanceLevels', 'options_options' => ['i18n' => 'skip_sorting']],
             ]
         ],
         'map_container' => [

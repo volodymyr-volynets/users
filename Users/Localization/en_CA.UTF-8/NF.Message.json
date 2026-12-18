@@ -1,6 +1,8 @@
 {
     "BearerTokenSessionExpired": "Bearer token/session expired!",
     "CongratulationsYouHaveSignOut": "Congratulations! You have successfully signed out.",
+    "CouldNotSetPassword": "Could not set password!",
+    "CouldNotSignInUser": "Could not sign in user!",
     "CredentialsDoNotMatch": "Provided credentials do not match our records!",
     "DoNotWantToReceiveEmails": "If you would no longer like to receive emails like this one please click here to {unsubscribe}.",
     "DuplicateRecord": "Duplicate record with selected values already exists!",
@@ -14,6 +16,7 @@
     "PleaseCheckYourEmailForLink": "Please check your email and click the link provided to reset your password.",
     "RegisteredWithProvider": "Registered with {provider}!",
     "RegisteredWithWebsite": "Registered with website form!",
+    "RequiredField": "Required field!",
     "SuccessfullyInvited": "Successfully invited!",
     "SuccessfullyInvitedAsName": "Successfully invited {name}",
     "SuccessfullyLoggedIn": "Successfully logged in!",

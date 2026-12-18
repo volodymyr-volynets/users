@@ -29,6 +29,7 @@ class BearerTokens extends Table
     public $columns = [
         'a3_bearertoken_tenant_id' => ['name' => 'Tenant #', 'domain' => 'tenant_id'],
         'a3_bearertoken_id' => ['name' => 'Token #', 'domain' => 'token'],
+        'a3_bearertoken_a3_beartoktype_code' => ['name' => 'Type Code', 'domain' => 'group_code', 'default' => 'AUTH', 'options_model' => '\Numbers\Users\APIs\Model\BearerToken\BearerTokenTypes'],
         'a3_bearertoken_started' => ['name' => 'Datetime Started', 'type' => 'timestamp'],
         'a3_bearertoken_expires' => ['name' => 'Datetime Expires', 'type' => 'timestamp'],
         'a3_bearertoken_session_id' => ['name' => 'Session #', 'domain' => 'session_id', 'null' => true],

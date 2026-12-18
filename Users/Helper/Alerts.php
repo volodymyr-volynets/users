@@ -25,7 +25,7 @@ class Alerts
         $alert_ar = new AlertsAR();
         return $alert_ar
             ->fill([
-                'um_usralert_tenant_id' => \Tenant::id(),
+                'um_usralert_tenant_id' => $options['um_usralert_tenant_id'] ?? \Tenant::id(),
                 'um_usralert_um_user_id' => $options['um_usralert_um_user_id'],
                 'um_usralert_um_usralrttype_code' => $options['um_usralert_um_usralrttype_code'],
                 'um_usralert_record_id' => $options['um_usralert_record_id'] ?? null,
