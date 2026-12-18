@@ -45,6 +45,7 @@ class EraseOldFiles extends ShellCommands
                 AND dt_file_url IS NULL
                 AND dt_file_path LIKE '$tenant_id/%'
                 AND dt_file_inserted_timestamp::date BETWEEN '$start_date' AND '$end_date'
+                AND dt_file_not_erasable = 0
                 AND dt_file_erased = 0
 SQL;
         //echo $sql;

@@ -24,6 +24,7 @@
     "Language": "Language",
     "LanguageCode": "Language Code",
     "Name": "Name",
+    "NotErasable": "Not Erasable",
     "OptimisticLock": "Optimistic Lock",
     "Organization": "Organization",
     "OrganizationID": "Organization #",

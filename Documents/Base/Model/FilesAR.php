@@ -332,6 +332,23 @@ class FilesAR extends ActiveRecord
     }
 
     /**
+     * Not Erasable
+     *
+     *
+     *
+     *
+     *
+     * @var int|null Type: boolean
+     */
+    public int|null $dt_file_not_erasable = 0 {
+        get => $this->dt_file_not_erasable;
+        set {
+            $this->setFullPkAndFilledColumn('dt_file_not_erasable', $value);
+            $this->dt_file_not_erasable = $value;
+        }
+    }
+
+    /**
      * Inactive
      *
      *

@@ -242,6 +242,101 @@ class Base
     }
 
     /**
+     * Upload (string)
+     *
+     * @param array $file
+     * @param array $catalog
+     * @param array $options
+     *      bool encrypt
+     *      string encryption_key
+     * @return array
+     */
+    public function uploadString(array $file, array $catalog, array $options = []): array
+    {
+        $result = [
+            'success' => false,
+            'error' => [],
+            'file_id' => null,
+            'file_name' => null,
+            'file_hash' => null,
+            'file_url' => '',
+        ];
+        // get next sequence number
+        $file_save_model = new Files();
+        $file['file_id'] = $file_save_model->sequence('dt_file_id', 'nextval', \Tenant::id());
+        // load storage
+        $storages = Storages::getStatic();
+        $storage_id = 100;
+        if (!empty($catalog['dt_catalog_dt_amzprofile_id'])) {
+            $storage_id = 200;
+            $storage = $storages[$storage_id];
+            $class = $storage['submodule'];
+            $profile = Profiles::getSingleStatic([
+                'where' => [
+                    'dt_amzprofile_id' => $catalog['dt_catalog_dt_amzprofile_id']
+                ]
+            ]);
+            array_key_prefix_and_suffix($profile, 'dt_amzprofile_', '', true);
+            $file_upload_model = new $class($profile);
+        } else {
+            $storage = $storages[$storage_id];
+            $class = $storage['submodule'];
+            $file_upload_model = new $class($storage);
+        }
+        // save file to local folder
+        $file['tmp_name'] = File::generateTempFileName(pathinfo($file['name'], PATHINFO_EXTENSION), true);
+        file_put_contents($file['tmp_name'], $file['file_string']);
+        $file['flag_system_generated'] = true;
+        // if we need to rescale
+        if (!empty($file['__image_properties']['image_rescale'])) {
+            $newdim = explode('x', $file['__image_properties']['image_rescale']);
+            $image = imagecreatefromstring($file['']);
+            $newimage = imagecreatetruecolor($newdim[0], $newdim[1]);
+            imagecopyresampled($newimage, $image, 0, 0, 0, 0, $newdim[0], $newdim[1], imagesx($image), imagesy($image));
+            imagepng($newimage, $file['tmp_name']);
+            // now we need to update
+            $file['type'] = 'image/png';
+            $file['size'] = filesize($file['tmp_name']);
+            $file['name'] = pathinfo($file['name'], PATHINFO_FILENAME) . '.png';
+        }
+        // upload through driver
+        $file_upload_result = $file_upload_model->upload($file, $catalog, $options);
+        if (!$file_upload_result['success']) {
+            $result['error'] = array_merge($result['error'], $file_upload_result['error']);
+            return $result;
+        }
+        // create database record
+        $save = [
+            'dt_file_id' => $file['file_id'],
+            'dt_file_storage_id' => $storage_id,
+            'dt_file_dt_amzprofile_id' => $catalog['dt_catalog_dt_amzprofile_id'] ?? null,
+            'dt_file_catalog_code' => $catalog['dt_catalog_code'],
+            'dt_file_organization_id' => $catalog['dt_catalog_organization_id'],
+            'dt_file_name' => $file['name'],
+            'dt_file_extension' => pathinfo($file['name'], PATHINFO_EXTENSION),
+            'dt_file_mime' => $file['type'],
+            'dt_file_size' => $file['size'],
+            'dt_file_path' => $file_upload_result['path'],
+            'dt_file_thumbnail_path' => $file_upload_result['thumbnail_path'],
+            'dt_file_language_code' => \I18n::$options['language_code'] ?? null,
+            'dt_file_readonly' => $catalog['dt_catalog_readonly'],
+            'dt_file_temporary' => $catalog['dt_catalog_temporary'],
+            'dt_file_hash' => $file_upload_result['hash'] ?? null,
+            'dt_file_inactive' => 0
+        ];
+        $save_result = $file_save_model->collection()->merge($save);
+        if (!$save_result['success']) {
+            $result['error'] = array_merge($result['error'], $save_result['error']);
+            return $result;
+        }
+        $result['success'] = true;
+        $result['file_id'] = $file['file_id'];
+        $result['file_name'] = $file['name'];
+        $result['file_hash'] = $file_upload_result['hash'] ?? null;
+        return $result;
+    }
+
+    /**
      * Delete
      *
      * @param int $file_id

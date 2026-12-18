@@ -540,7 +540,7 @@ class Users extends Base
             ],
             'um_user_login_last_set' => [
                 'um_user_login_last_set' => ['order' => 1, 'row_order' => 200, 'label_name' => 'Password Last Changed', 'type' => 'date', 'persistent' => true, 'method' => 'calendar', 'calendar_icon' => 'right', 'percent' => 50, 'readonly' => true, 'skip_during_export' => true],
-                'um_user_login_password_new' => ['order' => 2, 'label_name' => 'Reset Password', 'domain' => 'password', 'method' => 'password', 'percent' => 50, 'required' => false, 'empty_value' => true, 'skip_during_export' => true, 'method_renderer' => 'self::renderNewPasswordMethodRenderer']
+                'um_user_login_password_new' => ['order' => 2, 'label_name' => 'Reset Password', 'domain' => 'password', 'method' => 'password', 'percent' => 50, 'required' => false, 'empty_value' => true, 'skip_during_export' => true, 'method_renderer' => 'self::renderNewPasswordMethodRenderer', 'autocomplete' => 'new-password']
             ],
             'um_user_weight' => [
                 'um_user_weight' => ['order' => 1, 'row_order' => 300, 'label_name' => 'Weight', 'domain' => 'weight', 'null' => true, 'percent' => 25],
